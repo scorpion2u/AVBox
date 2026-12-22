@@ -17,7 +17,7 @@ private fun AVBoxThemeLightPreview() {
         config = ThemeConfig(ThemeSource.CUSTOM, ThemeMode.LIGHT, DefaultThemeSeedArgb, PaletteStyle.TonalSpot, pureBlack = false),
     ) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-            Text("AVBox")
+            Text("Vplay")
         }
     }
 }
@@ -29,7 +29,7 @@ private fun AVBoxThemeDarkPreview() {
         config = ThemeConfig(ThemeSource.CUSTOM, ThemeMode.DARK, DefaultThemeSeedArgb, PaletteStyle.TonalSpot, pureBlack = false),
     ) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-            Text("AVBox")
+            Text("Vplay")
         }
     }
 }

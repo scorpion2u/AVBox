@@ -14,4 +14,4 @@ object ThemeMode {
     const val DARK = 2
 }
 
-val DefaultThemeSeedArgb: Int = 0xFFD02020.toInt()
+val DefaultThemeSeedArgb: Int = 0xFF7B3FF2.toInt()
