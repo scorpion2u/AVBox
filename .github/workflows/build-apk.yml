@@ -33,6 +33,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
       - name: Build APK
         env:
@@ -41,13 +42,13 @@ jobs:
           ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: vplay
           ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: bash ./gradlew :app:assembleDebug --stacktrace
+        run: bash ./gradlew :app:assembleRelease --stacktrace
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/AVBox_debug.apk Vplay.apk
+          cp app/build/outputs/apk/release/AVBox_release.apk Vplay.apk
           gh release create "build-$GITHUB_RUN_NUMBER" Vplay.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Vplay build $GITHUB_RUN_NUMBER" \
