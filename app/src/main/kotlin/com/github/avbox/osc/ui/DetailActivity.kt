@@ -1,6 +1,11 @@
 package com.github.avbox.osc.ui
 
 import android.content.Context
+import android.util.Rational
+import android.os.Bundle
+import android.os.Build
+import android.content.pm.PackageManager
+import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -50,6 +55,8 @@ class DetailActivity : BaseActivity(), PageHost {
         private set
     private var appliedFullscreen = false
     private var pendingEpisodeSync = false
+    private var launchingActivity = false
+    private var keptPlayingForPictureInPicture = false
     private var videoSizeWatchArmed = false
     private var policyAtFullscreen = Int.MIN_VALUE
 
@@ -506,8 +513,51 @@ class DetailActivity : BaseActivity(), PageHost {
 
     fun startDetailFallbackAfterLinesExhausted(): Boolean = vm.startFallbackAfterLinesExhausted()
 
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        enterPictureInPictureIfPlaying()
+    }
+
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        launchingActivity = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    private fun enterPictureInPictureIfPlaying() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (launchingActivity || isFinishing || !vm.fullScreen.value) return
+        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
+        val container = playContainer ?: return
+        if (!container.isVideoPlaying()) return
+        container.hideControlsForPictureInPicture()
+        val ratio = if (container.isPortraitVideo()) Rational(9, 16) else Rational(16, 9)
+        try {
+            keptPlayingForPictureInPicture = enterPictureInPictureMode(
+                PictureInPictureParams.Builder().setAspectRatio(ratio).build(),
+            )
+        } catch (e: IllegalStateException) {
+            AppLog.e("DetailActivity", e)
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        setPlayerTouchBlocked(isInPictureInPictureMode)
+        if (isInPictureInPictureMode) playContainer?.hideControlsForPictureInPicture()
+    }
+
+    override fun onStop() {
+        if (keptPlayingForPictureInPicture) {
+            keptPlayingForPictureInPicture = false
+            playContainer?.hostPause()
+        }
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
+        launchingActivity = false
+        keptPlayingForPictureInPicture = false
         applyStatusBarAppearance()
         playContainer?.hostResume()
         if (PlaybackService.peek()?.controller()?.consumeMusicLifecyclePaused() == true) {
@@ -522,7 +572,7 @@ class DetailActivity : BaseActivity(), PageHost {
     }
 
     override fun onPause() {
-        playContainer?.hostPause()
+        if (!keptPlayingForPictureInPicture) playContainer?.hostPause()
         super.onPause()
     }
 

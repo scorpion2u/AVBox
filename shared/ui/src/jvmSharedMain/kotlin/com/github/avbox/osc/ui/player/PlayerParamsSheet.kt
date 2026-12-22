@@ -18,6 +18,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,7 @@ import com.github.avbox.osc.ui.components.CapsuleSegmentedButton
 import com.github.avbox.osc.ui.components.LocalSheetDismissThen
 import com.github.avbox.osc.ui.components.SegmentOption
 import com.github.avbox.osc.ui.components.SegmentStyle
+import com.github.avbox.osc.util.SleepTimer
 import com.github.avbox.shared.ui.resources.*
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.DrawableResource
@@ -114,6 +116,8 @@ private fun PlaybackParams(
         ParamsGroupDivider()
         ParamsTimeGroup(sheet)
         ParamsGroupDivider()
+        SleepTimerGroup()
+        ParamsGroupDivider()
         ParamsChoiceGroup(Res.string.live_group_scale, sheet.scale, Res.drawable.player_ic_params_scale)
         ParamsGroupDivider()
         SheetButton(
@@ -139,6 +143,26 @@ private fun PlaybackParams(
             )
         }
     }
+}
+
+@Composable
+private fun SleepTimerGroup() {
+    val timer by SleepTimer.state.collectAsState()
+    val labels = SleepTimer.OPTIONS.map { minutes ->
+        if (minutes == 0) {
+            stringResource(Res.string.common_off)
+        } else {
+            stringResource(Res.string.player_sleep_minutes, minutes)
+        }
+    }
+    ParamsChoiceGroup(
+        Res.string.player_sleep_timer,
+        ParamsChoice(
+            options = labels,
+            selected = SleepTimer.OPTIONS.indexOf(timer.minutes),
+            onSelect = { index -> SleepTimer.start(SleepTimer.OPTIONS[index]) },
+        ),
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

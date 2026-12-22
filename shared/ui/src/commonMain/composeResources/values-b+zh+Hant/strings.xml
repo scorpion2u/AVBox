@@ -654,4 +654,14 @@
     <string name="window_maximize">最大化</string>
     <string name="window_restore">還原</string>
     <string name="window_close">關閉</string>
+    <string name="player_sleep_timer">定時關閉</string>
+    <string name="player_sleep_minutes">%1$d 分鐘</string>
+    <string name="settings_backup_export">備份資料</string>
+    <string name="settings_backup_export_subtitle">匯出訂閱、本機來源檔案、設定、紀錄和收藏</string>
+    <string name="settings_backup_import">還原資料</string>
+    <string name="settings_backup_import_subtitle">從備份檔匯入</string>
+    <string name="settings_backup_import_confirm">現有的訂閱、設定、紀錄和收藏將被備份覆蓋，完成後應用程式會重新啟動。只匯入你自己匯出的備份。</string>
+    <string name="toast_backup_exported">備份已匯出</string>
+    <string name="toast_backup_export_failed">備份失敗</string>
+    <string name="toast_backup_import_failed">還原失敗，請確認選擇的是備份檔</string>
 </resources>

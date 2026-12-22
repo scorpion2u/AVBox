@@ -1,11 +1,15 @@
 package com.github.avbox.osc.ui.page
 
+import android.content.Context
+import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.avbox.osc.api.TmdbPoster
+import com.github.avbox.osc.data.BackupArchive
+import com.github.avbox.osc.util.AppLog
 import com.github.avbox.osc.data.settings.SearchSettingsStore
 import com.github.avbox.osc.data.settings.UiSettingsStore
 import com.github.avbox.osc.util.BootGuard
@@ -51,6 +55,32 @@ class SettingsViewModel : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.Eagerly, UiSettingsStore.current.toUi())
 
     val uiActions: UiSettingsActions = uiSettingsActions()
+
+    fun exportBackup(context: Context, uri: Uri, onDone: (Boolean) -> Unit) {
+        val app = context.applicationContext
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val output = requireNotNull(app.contentResolver.openOutputStream(uri, "wt")) { "no output stream" }
+                    output.use { BackupArchive.export(it, app.cacheDir) }
+                }.onFailure { AppLog.e("SettingsViewModel", it) }.isSuccess
+            }
+            onDone(ok)
+        }
+    }
+
+    fun importBackup(context: Context, uri: Uri, onDone: (Boolean) -> Unit) {
+        val app = context.applicationContext
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val input = requireNotNull(app.contentResolver.openInputStream(uri)) { "no input stream" }
+                    input.use { BackupArchive.restore(it, app.cacheDir) }
+                }.onFailure { AppLog.e("SettingsViewModel", it) }.isSuccess
+            }
+            onDone(ok)
+        }
+    }
 
     fun setHistoryNumIndex(index: Int) = SearchSettingsStore.setHistoryNumIndex(index)
 

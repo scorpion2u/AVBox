@@ -76,6 +76,8 @@ data class SettingsPageActions(
     val openPreference: () -> Unit,
     val openLogs: (() -> Unit)? = null,
     val openGithub: () -> Unit,
+    val exportBackup: (() -> Unit)? = null,
+    val importBackup: (() -> Unit)? = null,
     val setDefaultLoadLive: (Boolean) -> Unit,
     val setHistoryLimit: (Int) -> Unit,
     val setDohIndex: (Int) -> Unit,
@@ -242,6 +244,12 @@ fun SettingsPage(
                 }
             }
 
+            val exportBackup = actions.exportBackup
+            val importBackup = actions.importBackup
+            if (exportBackup != null && importBackup != null) {
+                BackupGroup(exportBackup, importBackup)
+            }
+
             SettingsGroup(title = null) {
                 SettingsCard(SettingsCardPosition.FIRST) {
                     SettingsRow(
@@ -266,6 +274,49 @@ fun SettingsPage(
 
     if (aboutSheet) {
         AboutSheet(versionName = ui.versionName, onDismiss = { aboutSheet = false })
+    }
+}
+
+@Composable
+private fun BackupGroup(exportBackup: () -> Unit, importBackup: () -> Unit) {
+    var showImportDialog by rememberSaveable { mutableStateOf(false) }
+    SettingsGroup(title = null) {
+        SettingsCard(SettingsCardPosition.FIRST) {
+            SettingsRow(
+                title = stringResource(Res.string.settings_backup_export),
+                subtitle = stringResource(Res.string.settings_backup_export_subtitle),
+                iconRes = Res.drawable.ic_settings_history,
+                onClick = exportBackup,
+            )
+        }
+        SettingsCard(SettingsCardPosition.LAST) {
+            SettingsRow(
+                title = stringResource(Res.string.settings_backup_import),
+                subtitle = stringResource(Res.string.settings_backup_import_subtitle),
+                iconRes = Res.drawable.ic_settings_history,
+                onClick = { showImportDialog = true },
+            )
+            if (showImportDialog) {
+                AVBoxAlertDialog(
+                    onDismissRequest = { showImportDialog = false },
+                    title = { Text(stringResource(Res.string.settings_backup_import)) },
+                    text = { Text(stringResource(Res.string.settings_backup_import_confirm)) },
+                    dismissButton = {
+                        TextButton(onClick = { showImportDialog = false }) {
+                            Text(stringResource(Res.string.common_cancel))
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showImportDialog = false
+                            importBackup()
+                        }) {
+                            Text(stringResource(Res.string.common_confirm))
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 

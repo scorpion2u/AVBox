@@ -60,6 +60,8 @@ interface PlayerControlApi {
 
     fun resetSpeed()
 
+    fun hideControls()
+
     fun onBackPressed(): Boolean
 
     fun switchPlayer(): Boolean

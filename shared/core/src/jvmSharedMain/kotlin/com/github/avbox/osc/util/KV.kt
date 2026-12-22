@@ -68,6 +68,23 @@ object KV {
         return matched
     }
 
+    fun exportRaw(): Map<String, String> {
+        val store = requireStore()
+        val result = LinkedHashMap<String, String>()
+        store.allKeys()?.forEach { key ->
+            if (key != null) store.decodeString(key)?.let { result[key] = it }
+        }
+        return result
+    }
+
+    fun importRaw(entries: Map<String, String>, keep: (String) -> Boolean) {
+        val store = requireStore()
+        store.allKeys()?.filterNotNull()?.filterNot(keep)?.forEach { store.removeValueForKey(it) }
+        entries.forEach { (key, value) ->
+            if (!keep(key)) check(store.encode(key, value)) { "kv restore failed: $key" }
+        }
+    }
+
     private fun requireStore(): KeyValueStore {
         val instance = store
         if (instance == null) throw IllegalStateException("KV 未安装存储后端") // i18n: keep(异常消息)

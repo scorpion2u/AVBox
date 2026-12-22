@@ -592,6 +592,10 @@ class VideoPlayerController(
         config.applySpeedWhenReady()
     }
 
+    override fun hideControls() {
+        actions.hideBottom()
+    }
+
     override fun onBackPressed(): Boolean {
         if (state.isClickBackBtn) {
             state.updateIsClickBackBtn(false)

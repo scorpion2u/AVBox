@@ -1,5 +1,13 @@
 package com.github.avbox.osc.player
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import com.github.avbox.osc.util.SleepTimer
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -73,6 +81,21 @@ class PlaybackService : Service() {
         createNotificationChannel()
         createMediaSession()
         initPlayerCache()
+        watchSleepTimer()
+    }
+
+    private val sleepScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private fun watchSleepTimer() {
+        sleepScope.launch {
+            SleepTimer.state.collectLatest { timer ->
+                if (timer.minutes <= 0) return@collectLatest
+                delay(timer.deadlineMillis - System.currentTimeMillis())
+                AppLog.i(TAG + " sleep timer expired")
+                peek()?.pauseFromMediaSession()
+                SleepTimer.clear()
+            }
+        }
     }
 
     private fun initPlayerCache() {
@@ -108,6 +131,7 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         AppLog.i(TAG + " host onDestroy")
+        sleepScope.cancel()
         instance = null
         stopPlaybackSession()
         if (releaseEngineOnDestroy) {

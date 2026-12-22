@@ -653,6 +653,12 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
         return state != PlayState.ERROR && state != PlayState.IDLE
     }
 
+    fun isVideoPlaying(): Boolean = kernelView?.isPlaying == true && !scheduler.isConfirmedAudioOnly()
+
+    fun hideControlsForPictureInPicture() {
+        playerController.hideControls()
+    }
+
     override fun onBackPressed(): Boolean {
         return playerController.onBackPressed()
     }

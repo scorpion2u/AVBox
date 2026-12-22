@@ -654,4 +654,14 @@
     <string name="window_maximize">最大化</string>
     <string name="window_restore">还原</string>
     <string name="window_close">关闭</string>
+    <string name="player_sleep_timer">定时关闭</string>
+    <string name="player_sleep_minutes">%1$d 分钟</string>
+    <string name="settings_backup_export">备份数据</string>
+    <string name="settings_backup_export_subtitle">导出订阅、本地源文件、设置、历史和收藏</string>
+    <string name="settings_backup_import">恢复数据</string>
+    <string name="settings_backup_import_subtitle">从备份文件导入</string>
+    <string name="settings_backup_import_confirm">现有的订阅、设置、历史和收藏将被备份覆盖，完成后应用会重启。只导入你自己导出的备份。</string>
+    <string name="toast_backup_exported">备份已导出</string>
+    <string name="toast_backup_export_failed">备份失败</string>
+    <string name="toast_backup_import_failed">恢复失败，请确认选择的是备份文件</string>
 </resources>

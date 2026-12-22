@@ -654,4 +654,14 @@
     <string name="window_maximize">Maximize</string>
     <string name="window_restore">Restore</string>
     <string name="window_close">Close</string>
+    <string name="player_sleep_timer">Sleep timer</string>
+    <string name="player_sleep_minutes">%1$d min</string>
+    <string name="settings_backup_export">Back up data</string>
+    <string name="settings_backup_export_subtitle">Export subscriptions, local source files, settings, history and favorites</string>
+    <string name="settings_backup_import">Restore data</string>
+    <string name="settings_backup_import_subtitle">Import from a backup file</string>
+    <string name="settings_backup_import_confirm">Your subscriptions, settings, history and favorites will be replaced, then the app restarts. Only import a backup you exported yourself.</string>
+    <string name="toast_backup_exported">Backup exported</string>
+    <string name="toast_backup_export_failed">Backup failed</string>
+    <string name="toast_backup_import_failed">Restore failed. Make sure you picked a backup file</string>
 </resources>

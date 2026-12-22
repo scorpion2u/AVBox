@@ -1,5 +1,7 @@
 package com.github.avbox.osc.ui.page
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +23,10 @@ import com.github.avbox.osc.ui.settings.SettingsLinks
 import com.github.avbox.osc.util.DefaultConfig
 import com.github.avbox.osc.util.HistoryHelper
 import com.github.avbox.osc.util.SpiderStorageNotice
+import com.github.avbox.osc.util.restartApp
+import com.github.avbox.shared.ui.resources.toast_backup_export_failed
+import com.github.avbox.shared.ui.resources.toast_backup_exported
+import com.github.avbox.shared.ui.resources.toast_backup_import_failed
 import com.github.avbox.shared.ui.resources.Res
 import com.github.avbox.shared.ui.resources.common_off
 import com.github.avbox.shared.ui.resources.settings_history_limit_value
@@ -53,6 +59,21 @@ fun SettingsPageHost(contentPadding: PaddingValues = PaddingValues(0.dp)) {
         HistoryHelper.getHisNum(searchSettings.historyNumIndex),
     )
 
+    val exportDone = stringResource(Res.string.toast_backup_exported)
+    val exportFailed = stringResource(Res.string.toast_backup_export_failed)
+    val importFailed = stringResource(Res.string.toast_backup_import_failed)
+    val noPicker = context.getString(R.string.toast_file_picker_unavailable)
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) {
+            vm.exportBackup(context, uri) { ok -> PlatformToast.show(if (ok) exportDone else exportFailed) }
+        }
+    }
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            vm.importBackup(context, uri) { ok -> if (ok) restartApp(context) else PlatformToast.show(importFailed) }
+        }
+    }
+
     SettingsPage(
         ui = SettingsPageUi(
             versionName = versionName,
@@ -75,6 +96,14 @@ fun SettingsPageHost(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                 if (!PlatformNavigator.openUrl(SettingsLinks.GITHUB_REPO)) {
                     PlatformToast.show(noAppForLink)
                 }
+            },
+            exportBackup = {
+                SpiderStorageNotice.suppress()
+                runCatching { exporter.launch("Vplay-backup.zip") }.onFailure { PlatformToast.show(noPicker) }
+            },
+            importBackup = {
+                SpiderStorageNotice.suppress()
+                runCatching { importer.launch(arrayOf("*/*")) }.onFailure { PlatformToast.show(noPicker) }
             },
             setDefaultLoadLive = vm.uiActions.setDefaultLoadLive,
             setHistoryLimit = vm::setHistoryNumIndex,
