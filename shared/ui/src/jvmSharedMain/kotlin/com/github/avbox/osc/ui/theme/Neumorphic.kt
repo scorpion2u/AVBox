@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
@@ -52,4 +53,16 @@ fun Modifier.neumorphic(shape: Shape): Modifier {
     return this
         .dropShadow(shape, Shadow(radius = 10.dp, color = light, offset = DpOffset((-4).dp, (-4).dp)))
         .dropShadow(shape, Shadow(radius = 12.dp, color = shade, offset = DpOffset(5.dp, 5.dp)))
+}
+
+/** 凹槽:内侧左上暗、右下亮,用于输入框一类"按进去"的控件。须放在 background 之后。 */
+@Composable
+fun Modifier.neumorphicInset(shape: Shape): Modifier {
+    val style = LocalNeumorphic.current
+    if (!style.enabled) return this
+    val light = if (style.dark) Color.White.copy(alpha = 0.08f) else Color.White
+    val shade = if (style.dark) Color.Black.copy(alpha = 0.6f) else Color(0xFF9A9DA8).copy(alpha = 0.6f)
+    return this
+        .innerShadow(shape, Shadow(radius = 7.dp, color = shade, offset = DpOffset(3.dp, 3.dp)))
+        .innerShadow(shape, Shadow(radius = 7.dp, color = light, offset = DpOffset((-3).dp, (-3).dp)))
 }

@@ -1,8 +1,24 @@
 package com.github.avbox.osc.ui.page
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.dp
+import com.github.avbox.osc.ui.theme.LocalNeumorphic
+import com.github.avbox.osc.ui.theme.cardContainer
+import com.github.avbox.osc.ui.theme.neumorphicInset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,23 +35,54 @@ private class SearchEntry(val title: String, val section: String, val open: () -
 
 @Composable
 internal fun SettingsSearchField(query: String, onQueryChange: (String) -> Unit) {
-    OutlinedTextField(
+    val scheme = MaterialTheme.colorScheme
+    val textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface)
+    BasicTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        placeholder = { Text(stringResource(Res.string.settings_search_hint)) },
-        trailingIcon = if (query.isEmpty()) {
-            null
-        } else {
-            {
-                TextButton(onClick = { onQueryChange("") }) {
-                    Text(stringResource(Res.string.common_cancel))
+        textStyle = textStyle,
+        cursorBrush = SolidColor(scheme.primary),
+        modifier = Modifier.fillMaxWidth(),
+        decorationBox = { innerTextField ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SearchFieldHeight)
+                    .clip(SearchFieldShape)
+                    .background(if (LocalNeumorphic.current.enabled) scheme.surface else scheme.cardContainer)
+                    .neumorphicInset(SearchFieldShape)
+                    .padding(start = 18.dp, end = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = null,
+                    tint = scheme.onSurfaceVariant,
+                )
+                Box(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.settings_search_hint),
+                            style = textStyle,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    }
+                    innerTextField()
+                }
+                if (query.isNotEmpty()) {
+                    TextButton(onClick = { onQueryChange("") }) {
+                        Text(stringResource(Res.string.common_cancel))
+                    }
                 }
             }
         },
     )
 }
+
+private val SearchFieldHeight = 52.dp
+
+private val SearchFieldShape = RoundedCornerShape(26.dp)
 
 /** 搜索结果:点子页面里的项会打开对应子页面;点本页的项则收起搜索回到完整列表。 */
 @Composable

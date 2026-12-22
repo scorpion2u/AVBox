@@ -57,7 +57,6 @@ import com.github.avbox.osc.ui.platform.PlatformToast
 import com.github.avbox.osc.ui.platform.appBadgeShape
 import com.github.avbox.osc.ui.theme.neumorphic
 import com.github.avbox.shared.ui.resources.*
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Stable
@@ -370,15 +369,12 @@ private const val AboutSheetHeightFraction = 0.6f
 
 private val HeaderCardShape = RoundedCornerShape(32.dp)
 
-private val VersionPillShape = RoundedCornerShape(24.dp)
-
 private val AppBadgeSize = 76.dp
 
 private const val AppIconGlyphScale = 1.26f
 
 @Composable
 private fun AppInfoHeaderCard(ui: SettingsPageUi, actions: SettingsPageActions) {
-    val versionName = ui.versionName
     val appIcon = ui.appIcon
     val avatar = ui.avatar
     val pickAvatar = actions.pickAvatar
@@ -461,42 +457,6 @@ private fun AppInfoHeaderCard(ui: SettingsPageUi, actions: SettingsPageActions) 
                     color = contentColor.copy(alpha = 0.75f),
                 )
             }
-        }
-        VersionPill(versionText = versionName.ifEmpty { "-" })
-    }
-}
-
-@Composable
-private fun VersionPill(versionText: String) {
-    val scheme = MaterialTheme.colorScheme
-    val contentColor = scheme.onPrimaryContainer
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(VersionPillShape)
-            .background(scheme.surfaceContainerLow)
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_play_decode),
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(28.dp),
-        )
-        Spacer(Modifier.width(16.dp))
-        Column {
-            Text(
-                text = stringResource(Res.string.settings_app_version),
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor.copy(alpha = 0.75f),
-            )
-            Text(
-                text = versionText,
-                style = MaterialTheme.typography.titleLarge,
-                fontSize = 16.sp,
-                color = contentColor,
-            )
         }
     }
 }
