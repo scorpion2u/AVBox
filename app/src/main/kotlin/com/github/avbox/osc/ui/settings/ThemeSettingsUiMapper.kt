@@ -6,7 +6,7 @@ import com.github.avbox.osc.data.settings.ThemeSettingsSnapshot
 import com.github.avbox.osc.data.settings.ThemeSettingsStore
 import com.github.avbox.osc.ui.theme.LiquidGlassConfig
 import com.github.avbox.osc.ui.theme.ThemeConfig
-import com.github.avbox.osc.ui.theme.paletteStyleByName
+import com.github.avbox.osc.ui.theme.themePaletteStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -14,8 +14,9 @@ internal fun ThemeSettingsSnapshot.toUi(): ThemeConfig = ThemeConfig(
     source = source,
     mode = mode,
     seedArgb = seedArgb,
-    style = paletteStyleByName(styleName),
+    style = themePaletteStyle(styleName, seedArgb),
     pureBlack = pureBlack,
+    neumorphic = neumorphic,
 )
 
 internal fun GlassSettingsSnapshot.toUi(): LiquidGlassConfig = LiquidGlassConfig(
@@ -33,6 +34,7 @@ internal fun themeSettingsActions(): ThemeSettingsActions = ThemeSettingsActions
     setSeed = ThemeSettingsStore::setSeed,
     setStyle = { ThemeSettingsStore.setStyle(it.name) },
     setPureBlack = ThemeSettingsStore::setPureBlack,
+    setNeumorphic = ThemeSettingsStore::setNeumorphic,
 )
 
 internal fun glassSettingsActions(): GlassSettingsActions = GlassSettingsActions(

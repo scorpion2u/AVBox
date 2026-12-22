@@ -21,7 +21,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import com.github.avbox.osc.data.settings.PlaybackSettingsStore
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.base.BaseActivity
 import com.github.avbox.osc.bean.VodInfo
@@ -41,9 +44,12 @@ import com.github.avbox.osc.util.PermissionHelper
 import com.github.avbox.osc.util.PlayerUtils
 import com.github.avbox.osc.util.SpiderStorageNotice
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val SYSBAR_APPEARANCE_REASSERT_DELAY_MS = 400L
+private const val PIP_STATE_POLL_MS = 500L
 
 class DetailActivity : BaseActivity(), PageHost {
 
@@ -57,6 +63,7 @@ class DetailActivity : BaseActivity(), PageHost {
     private var pendingEpisodeSync = false
     private var launchingActivity = false
     private var keptPlayingForPictureInPicture = false
+    private var pictureInPictureWatch: Job? = null
     private var videoSizeWatchArmed = false
     private var policyAtFullscreen = Int.MIN_VALUE
 
@@ -526,24 +533,58 @@ class DetailActivity : BaseActivity(), PageHost {
     private fun enterPictureInPictureIfPlaying() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         if (launchingActivity || isFinishing || !vm.fullScreen.value) return
+        if (!PlaybackSettingsStore.current.pictureInPicture) return
         if (!packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
         val container = playContainer ?: return
         if (!container.isVideoPlaying()) return
         container.hideControlsForPictureInPicture()
-        val ratio = if (container.isPortraitVideo()) Rational(9, 16) else Rational(16, 9)
         try {
-            keptPlayingForPictureInPicture = enterPictureInPictureMode(
-                PictureInPictureParams.Builder().setAspectRatio(ratio).build(),
-            )
+            keptPlayingForPictureInPicture = enterPictureInPictureMode(pictureInPictureParams(container, true))
         } catch (e: IllegalStateException) {
             AppLog.e("DetailActivity", e)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun pictureInPictureParams(container: PlayContainer, playing: Boolean): PictureInPictureParams {
+        val ratio = if (container.isPortraitVideo()) Rational(9, 16) else Rational(16, 9)
+        return PictureInPictureParams.Builder()
+            .setAspectRatio(ratio)
+            .setActions(PlaybackService.pictureInPictureActions(this, playing))
+            .build()
+    }
+
+    /** 画中画期间按实际播放状态刷新按钮图标；切集后画面比例也一并更新。 */
+    private fun watchPictureInPictureState() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        pictureInPictureWatch?.cancel()
+        pictureInPictureWatch = lifecycleScope.launch {
+            var applied: Pair<Boolean, Boolean>? = null
+            while (isInPictureInPictureMode) {
+                val container = playContainer ?: break
+                val state = container.isVideoPlaying() to container.isPortraitVideo()
+                if (state != applied) {
+                    applied = state
+                    try {
+                        setPictureInPictureParams(pictureInPictureParams(container, state.first))
+                    } catch (e: IllegalStateException) {
+                        AppLog.e("DetailActivity", e)
+                    }
+                }
+                delay(PIP_STATE_POLL_MS)
+            }
         }
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         setPlayerTouchBlocked(isInPictureInPictureMode)
-        if (isInPictureInPictureMode) playContainer?.hideControlsForPictureInPicture()
+        if (isInPictureInPictureMode) {
+            playContainer?.hideControlsForPictureInPicture()
+            watchPictureInPictureState()
+        } else {
+            pictureInPictureWatch?.cancel()
+        }
     }
 
     override fun onStop() {

@@ -16,6 +16,7 @@ object BackupArchive {
 
     private const val SETTINGS_ENTRY = "settings.json"
     private const val DATABASE_ENTRY = "database.db"
+    private const val AVATAR_ENTRY = "avatar.png"
     private const val CONFIG_DIR = "config"
     private const val CONFIG_PREFIX = "config/"
     private const val FORMAT = 1
@@ -31,7 +32,7 @@ object BackupArchive {
 
     private fun configDir(): File = File(FileUtils.externalFilesPath(), CONFIG_DIR)
 
-    fun export(output: OutputStream, workDir: File) {
+    fun export(output: OutputStream, workDir: File, avatar: File) {
         val database = File(workDir, "backup.db")
         try {
             val hasDatabase = AppDataManager.backup(database)
@@ -46,6 +47,11 @@ object BackupArchive {
                     zip.closeEntry()
                 }
                 writeConfigFiles(zip)
+                if (avatar.isFile) {
+                    zip.putNextEntry(ZipEntry(AVATAR_ENTRY))
+                    avatar.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
             }
         } finally {
             database.delete()
@@ -70,10 +76,12 @@ object BackupArchive {
         target.outputStream().use { zip.copyTo(it) }
     }
 
-    fun restore(input: InputStream, workDir: File) {
+    fun restore(input: InputStream, workDir: File, avatar: File) {
         val database = File(workDir, "restore.db")
         val staging = File(workDir, "restore-config")
+        val stagedAvatar = File(workDir, "restore-avatar.png")
         staging.deleteRecursively()
+        stagedAvatar.delete()
         try {
             var json: String? = null
             var hasDatabase = false
@@ -86,6 +94,7 @@ object BackupArchive {
                             database.outputStream().use { zip.copyTo(it) }
                             hasDatabase = true
                         }
+                        AVATAR_ENTRY -> stagedAvatar.outputStream().use { zip.copyTo(it) }
                         else -> if (!entry.isDirectory && entry.name.startsWith(CONFIG_PREFIX)) {
                             stageConfigFile(zip, staging, entry.name.removePrefix(CONFIG_PREFIX))
                         }
@@ -105,9 +114,11 @@ object BackupArchive {
             if (staging.isDirectory && !staging.copyRecursively(configDir(), overwrite = true)) {
                 throw IOException("could not restore local source files")
             }
+            if (stagedAvatar.isFile) stagedAvatar.copyTo(avatar, overwrite = true)
             KV.importRaw(entries, ::deviceOnly)
         } finally {
             database.delete()
+            stagedAvatar.delete()
         }
     }
 }

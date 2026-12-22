@@ -14,7 +14,7 @@ import com.github.avbox.osc.ui.settings.ThemeSettingsActions
 import com.github.avbox.osc.ui.theme.AVBoxTheme
 import com.github.avbox.osc.ui.theme.LiquidGlassConfig
 import com.github.avbox.osc.ui.theme.ThemeConfig
-import com.github.avbox.osc.ui.theme.paletteStyleByName
+import com.github.avbox.osc.ui.theme.themePaletteStyle
 
 @Composable
 internal fun DesktopThemeHost(content: @Composable () -> Unit) {
@@ -46,8 +46,9 @@ internal fun ThemeSettingsSnapshot.toThemeConfig(): ThemeConfig = ThemeConfig(
     source = source,
     mode = mode,
     seedArgb = seedArgb,
-    style = paletteStyleByName(styleName),
+    style = themePaletteStyle(styleName, seedArgb),
     pureBlack = pureBlack,
+    neumorphic = neumorphic,
 )
 
 internal fun GlassSettingsSnapshot.toLiquidGlassConfig(): LiquidGlassConfig = LiquidGlassConfig(

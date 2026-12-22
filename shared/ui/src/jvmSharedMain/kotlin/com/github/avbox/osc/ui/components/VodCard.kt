@@ -1,5 +1,6 @@
 package com.github.avbox.osc.ui.components
 
+import com.github.avbox.osc.ui.theme.neumorphic
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ fun VodCard(
             PressableCard(
                 onClick = onClick,
                 onLongClick = onLongClick,
+                modifier = Modifier.neumorphic(RoundedCornerShape(16.dp)),
                 shape = RoundedCornerShape(16.dp),
             ) {
                 Box(modifier = Modifier.aspectRatio(2f / 3f)) {
@@ -62,7 +64,7 @@ fun VodCard(
     PressableCard(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier,
+        modifier = modifier.neumorphic(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
     ) {
         Box(modifier = Modifier.aspectRatio(2f / 3f)) {

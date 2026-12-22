@@ -22,6 +22,7 @@ data class PlaybackSettingsSnapshot(
     val anime4kEnabled: Boolean = false,
     val anime4kDeblur: Boolean = false,
     val anime4kSharpen: Float = 1.00f,
+    val pictureInPicture: Boolean = true,
 )
 
 object PlaybackSettingsStore {
@@ -135,6 +136,12 @@ object PlaybackSettingsStore {
             transform = { it.copy(anime4kSharpen = value.coerceIn(0f, 1f)) },
         )
 
+    fun setPictureInPicture(value: Boolean) =
+        slot.set(
+            persist = { KV.put(KVKeys.PICTURE_IN_PICTURE, it.pictureInPicture) },
+            transform = { it.copy(pictureInPicture = value) },
+        )
+
     fun normalizePlayType() {
         val stored = KV.get<Int>(KVKeys.PLAY_TYPE)
         if (stored == 2 || stored == 13) return
@@ -164,5 +171,6 @@ object PlaybackSettingsStore {
         anime4kEnabled = KV.get(KVKeys.ANIME4K_ENABLED, false),
         anime4kDeblur = KV.get(KVKeys.ANIME4K_DEBLUR, false),
         anime4kSharpen = KV.get(KVKeys.ANIME4K_SHARPEN, 1.00f).coerceIn(0f, 1f),
+        pictureInPicture = KV.get(KVKeys.PICTURE_IN_PICTURE, true),
     )
 }

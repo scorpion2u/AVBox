@@ -28,7 +28,14 @@ fun AVBoxTheme(
     val darkTheme = config.isDark(isSystemDarkTheme())
     val platformScheme = platformColorScheme(darkTheme, config.source != ThemeSource.CUSTOM)
     val baseScheme = resolveThemeScheme(platformScheme, config, darkTheme)
-    val colorScheme = if (darkTheme && config.pureBlack) baseScheme.toPureBlack() else baseScheme
+    val pureBlack = darkTheme && config.pureBlack
+    // 纯黑底上阴影看不见,纯黑优先。
+    val neumorphic = config.neumorphic && !pureBlack
+    val colorScheme = when {
+        pureBlack -> baseScheme.toPureBlack()
+        neumorphic -> baseScheme.toNeumorphic(darkTheme)
+        else -> baseScheme
+    }
 
     if (manageStatusBarIcons) {
         PlatformThemeBars(isDark = darkTheme)
@@ -38,6 +45,7 @@ fun AVBoxTheme(
         LocalRippleConfiguration provides rememberRippleConfiguration(),
         LocalGlobalColorScheme provides colorScheme,
         LocalThemeConfig provides config,
+        LocalNeumorphic provides NeumorphicStyle(neumorphic, darkTheme),
         LocalGlassConfig provides glassConfig,
     ) {
         MaterialTheme(

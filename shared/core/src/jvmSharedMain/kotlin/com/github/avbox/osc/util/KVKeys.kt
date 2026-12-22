@@ -28,6 +28,7 @@ object KVKeys {
     const val PLAY_SCALE = "play_scale"
     const val PLAY_TUNNEL = "play_tunnel"
     const val PLAY_PREFER_AAC = "play_prefer_aac"
+    const val PICTURE_IN_PICTURE = "picture_in_picture"
     const val KERNEL_PREWARM = "kernel_prewarm"
     const val KERNEL_PREWARM_DEFAULT = true
     const val EXO_VIDEO_DYNAMIC_SCHEDULING = "exo_video_dynamic_scheduling"
@@ -107,6 +108,7 @@ object KVKeys {
     const val THEME_SEED = "theme_seed"
     const val THEME_PALETTE_STYLE = "theme_palette_style"
     const val THEME_PURE_BLACK = "theme_pure_black"
+    const val THEME_NEUMORPHIC = "theme_neumorphic"
     const val LIQUID_GLASS_NAVBAR = "liquid_glass_navbar"
     const val LIQUID_GLASS_CONTROLS = "liquid_glass_controls"
     const val LIQUID_GLASS_BLUR = "liquid_glass_blur"

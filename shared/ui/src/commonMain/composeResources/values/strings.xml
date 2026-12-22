@@ -664,4 +664,17 @@
     <string name="toast_backup_exported">备份已导出</string>
     <string name="toast_backup_export_failed">备份失败</string>
     <string name="toast_backup_import_failed">恢复失败，请确认选择的是备份文件</string>
+    <string name="player_notification_pause">暂停</string>
+    <string name="player_notification_play">播放</string>
+    <string name="settings_play_pip">画中画</string>
+    <string name="settings_play_pip_subtitle">全屏播放时按主屏键，缩成小窗继续看</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_empty">没有匹配的设置</string>
+    <string name="settings_avatar_title">头像</string>
+    <string name="settings_avatar_message">要更换头像，还是恢复默认图标？</string>
+    <string name="settings_avatar_change">更换</string>
+    <string name="settings_avatar_reset">恢复默认</string>
+    <string name="toast_avatar_failed">头像设置失败</string>
+    <string name="theme_neumorphic">拟物风格</string>
+    <string name="theme_seed_none">无色</string>
 </resources>

@@ -24,6 +24,7 @@ import com.github.avbox.osc.util.DefaultConfig
 import com.github.avbox.osc.util.HistoryHelper
 import com.github.avbox.osc.util.SpiderStorageNotice
 import com.github.avbox.osc.util.restartApp
+import com.github.avbox.shared.ui.resources.toast_avatar_failed
 import com.github.avbox.shared.ui.resources.toast_backup_export_failed
 import com.github.avbox.shared.ui.resources.toast_backup_exported
 import com.github.avbox.shared.ui.resources.toast_backup_import_failed
@@ -39,11 +40,13 @@ fun SettingsPageHost(contentPadding: PaddingValues = PaddingValues(0.dp)) {
     val searchSettings by vm.searchSettings.collectAsStateWithLifecycle()
     val ui by vm.uiSettings.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val avatar by vm.avatar.collectAsStateWithLifecycle()
     val versionName = remember { DefaultConfig.appVersionName(context) ?: "" }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         vm.refreshState()
         vm.refreshCacheSizeIfStale()
+        vm.loadAvatar(context)
     }
 
     val offLabel = stringResource(Res.string.common_off)
@@ -74,10 +77,16 @@ fun SettingsPageHost(contentPadding: PaddingValues = PaddingValues(0.dp)) {
         }
     }
 
+    val avatarFailed = stringResource(Res.string.toast_avatar_failed)
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.setAvatar(context, uri) { PlatformToast.show(avatarFailed) }
+    }
+
     SettingsPage(
         ui = SettingsPageUi(
             versionName = versionName,
             appIcon = painterResource(R.drawable.ic_launcher_monochrome),
+            avatar = avatar,
             cacheSizeText = state.cacheSizeText,
             defaultLoadLive = ui.defaultLoadLive,
             historyLimitLabel = historyLimitLabel,
@@ -105,6 +114,11 @@ fun SettingsPageHost(contentPadding: PaddingValues = PaddingValues(0.dp)) {
                 SpiderStorageNotice.suppress()
                 runCatching { importer.launch(arrayOf("*/*")) }.onFailure { PlatformToast.show(noPicker) }
             },
+            pickAvatar = {
+                SpiderStorageNotice.suppress()
+                runCatching { avatarPicker.launch(arrayOf("image/*")) }.onFailure { PlatformToast.show(noPicker) }
+            },
+            resetAvatar = { vm.resetAvatar(context) },
             setDefaultLoadLive = vm.uiActions.setDefaultLoadLive,
             setHistoryLimit = vm::setHistoryNumIndex,
             setDohIndex = vm.uiActions.setDohIndex,

@@ -51,7 +51,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.github.avbox.osc.ui.theme.LocalNeumorphic
 import com.github.avbox.osc.ui.theme.cardContainer
+import com.github.avbox.osc.ui.theme.neumorphic
 import com.github.avbox.shared.ui.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
@@ -65,6 +67,8 @@ private val TextFieldShape = RoundedCornerShape(22.dp)
 private val TextFieldHeight = 40.dp
 
 private val TextFieldIconSize = 20.dp
+
+private val NeumorphicCardShape = RoundedCornerShape(24.dp)
 
 enum class SettingsCardPosition {
     SINGLE,
@@ -88,9 +92,10 @@ fun SettingsCard(
     shape: Shape? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val cardShape = shape ?: if (LocalNeumorphic.current.enabled) NeumorphicCardShape else shapeFor(position)
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = shape ?: shapeFor(position),
+        modifier = modifier.fillMaxWidth().neumorphic(cardShape),
+        shape = cardShape,
         color = color ?: MaterialTheme.colorScheme.cardContainer,
     ) {
         Column(content = content)
@@ -105,7 +110,7 @@ fun SettingsGroup(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(if (LocalNeumorphic.current.enabled) 14.dp else 2.dp),
     ) {
         title?.let {
             Text(

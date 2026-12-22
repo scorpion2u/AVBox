@@ -15,6 +15,7 @@ data class PlaybackSettingsUi(
     val exoCacheSizeMb: Int = 512,
     val preloadNextEpisode: Boolean = false,
     val preloadDuration: Int = 60,
+    val pictureInPicture: Boolean = true,
 )
 
 data class PlaybackSettingsActions(
@@ -32,4 +33,5 @@ data class PlaybackSettingsActions(
     val setExoCacheSizeMb: (Int) -> Unit = {},
     val setPreloadNextEpisode: (Boolean) -> Unit = {},
     val setPreloadDuration: (Int) -> Unit = {},
+    val setPictureInPicture: ((Boolean) -> Unit)? = null,
 )

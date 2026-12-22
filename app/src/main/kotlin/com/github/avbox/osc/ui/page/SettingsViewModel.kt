@@ -5,10 +5,13 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.avbox.osc.api.TmdbPoster
 import com.github.avbox.osc.data.BackupArchive
+import com.github.avbox.osc.data.BrandAvatar
 import com.github.avbox.osc.util.AppLog
 import com.github.avbox.osc.data.settings.SearchSettingsStore
 import com.github.avbox.osc.data.settings.UiSettingsStore
@@ -21,7 +24,9 @@ import com.github.avbox.osc.ui.settings.toUi
 import com.github.avbox.osc.ui.settings.uiSettingsActions
 import com.github.avbox.osc.util.VodImages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -56,13 +61,35 @@ class SettingsViewModel : ViewModel() {
 
     val uiActions: UiSettingsActions = uiSettingsActions()
 
+    private val _avatar = MutableStateFlow<ImageBitmap?>(null)
+    val avatar: StateFlow<ImageBitmap?> = _avatar.asStateFlow()
+
+    fun loadAvatar(context: Context) = updateAvatar(context) {}
+
+    fun setAvatar(context: Context, uri: Uri, onFailed: () -> Unit) =
+        updateAvatar(context, onFailed) { BrandAvatar.save(it, uri) }
+
+    fun resetAvatar(context: Context) = updateAvatar(context) { BrandAvatar.clear(it) }
+
+    private fun updateAvatar(context: Context, onFailed: () -> Unit = {}, change: (Context) -> Unit) {
+        val app = context.applicationContext
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val changed = runCatching { change(app) }.onFailure { AppLog.e("SettingsViewModel", it) }.isSuccess
+                changed to BrandAvatar.load(app)?.asImageBitmap()
+            }
+            _avatar.value = result.second
+            if (!result.first) onFailed()
+        }
+    }
+
     fun exportBackup(context: Context, uri: Uri, onDone: (Boolean) -> Unit) {
         val app = context.applicationContext
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val output = requireNotNull(app.contentResolver.openOutputStream(uri, "wt")) { "no output stream" }
-                    output.use { BackupArchive.export(it, app.cacheDir) }
+                    output.use { BackupArchive.export(it, app.cacheDir, BrandAvatar.file(app)) }
                 }.onFailure { AppLog.e("SettingsViewModel", it) }.isSuccess
             }
             onDone(ok)
@@ -75,7 +102,7 @@ class SettingsViewModel : ViewModel() {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val input = requireNotNull(app.contentResolver.openInputStream(uri)) { "no input stream" }
-                    input.use { BackupArchive.restore(it, app.cacheDir) }
+                    input.use { BackupArchive.restore(it, app.cacheDir, BrandAvatar.file(app)) }
                 }.onFailure { AppLog.e("SettingsViewModel", it) }.isSuccess
             }
             onDone(ok)

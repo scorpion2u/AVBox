@@ -63,7 +63,9 @@ import com.github.avbox.osc.ui.settings.GlassSettingsActions
 import com.github.avbox.osc.ui.settings.ThemeSettingsActions
 import com.github.avbox.osc.ui.theme.LiquidGlassConfig
 import com.github.avbox.osc.ui.theme.PaletteStyles
+import com.github.avbox.osc.ui.theme.DefaultPaletteStyle
 import com.github.avbox.osc.ui.theme.PresetSeeds
+import com.github.avbox.osc.util.DefaultThemeSeedArgb
 import com.github.avbox.osc.ui.theme.ThemeConfig
 import com.github.avbox.osc.ui.theme.filterChipColors
 import com.github.avbox.osc.ui.theme.previewThemeScheme
@@ -151,6 +153,16 @@ fun ThemeSettingsScreen(
                         checked = theme.pureBlack,
                         onCheckedChange = themeActions.setPureBlack,
                     )
+                }
+                val setNeumorphic = themeActions.setNeumorphic
+                if (setNeumorphic != null) {
+                    SettingsCard(SettingsCardPosition.MIDDLE) {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.theme_neumorphic),
+                            checked = theme.neumorphic,
+                            onCheckedChange = setNeumorphic,
+                        )
+                    }
                 }
                 ThemeCard(SettingsCardPosition.MIDDLE) {
                     ThemeModeRow(
@@ -478,12 +490,17 @@ private fun PresetSeedsRow(
                     horizontalArrangement = Arrangement.spacedBy(PresetSeedCardSpacing),
                 ) {
                     rowItems.forEach { (nameRes, argb) ->
-                        key(argb, style) {
+                        val itemStyle = when {
+                            argb == DefaultThemeSeedArgb -> PaletteStyle.Monochrome
+                            currentSeed == DefaultThemeSeedArgb -> DefaultPaletteStyle
+                            else -> style
+                        }
+                        key(argb, itemStyle) {
                             PresetSeedCard(
                                 nameRes = nameRes,
                                 seedArgb = argb,
                                 selected = currentSeed == argb,
-                                style = style,
+                                style = itemStyle,
                                 enabled = enabled,
                                 onClick = { onSeedSelected(argb) },
                                 modifier = Modifier.weight(1f),

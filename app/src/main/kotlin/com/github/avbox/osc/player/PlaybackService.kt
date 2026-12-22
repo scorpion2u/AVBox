@@ -12,6 +12,9 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.RemoteAction
+import android.graphics.drawable.Icon
+import androidx.annotation.RequiresApi
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -502,6 +505,32 @@ class PlaybackService : Service() {
         private const val EXTRA_SEEK = "seek"
 
         private var instance: PlaybackService? = null
+
+        /** 画中画窗口上的 上一集 / 播放暂停 / 下一集，与通知栏走同一套指令。 */
+        @RequiresApi(Build.VERSION_CODES.O)
+        fun pictureInPictureActions(context: Context, playing: Boolean): List<RemoteAction> {
+            val strings = LanguageManager.localized(context.applicationContext)
+            fun remote(iconRes: Int, textRes: Int, action: String): RemoteAction {
+                val title = strings.getString(textRes)
+                val intent = Intent(context, PlaybackService::class.java).setAction(action)
+                val pending = PendingIntent.getService(
+                    context,
+                    action.hashCode(),
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+                return RemoteAction(Icon.createWithResource(context, iconRes), title, title, pending)
+            }
+            return listOf(
+                remote(R.drawable.exo_icon_previous, R.string.player_notification_previous, ACTION_PREVIOUS),
+                if (playing) {
+                    remote(R.drawable.exo_icon_pause, R.string.player_notification_pause, ACTION_PAUSE)
+                } else {
+                    remote(R.drawable.exo_icon_play, R.string.player_notification_play, ACTION_PLAY)
+                },
+                remote(R.drawable.exo_icon_next, R.string.player_notification_next, ACTION_NEXT),
+            )
+        }
         private var engine: PlaybackEngine? = null
         private var owner: WeakReference<PlaybackHostApi>? = null
 

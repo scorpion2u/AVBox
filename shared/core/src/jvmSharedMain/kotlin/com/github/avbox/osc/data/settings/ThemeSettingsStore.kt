@@ -13,6 +13,7 @@ data class ThemeSettingsSnapshot(
     val seedArgb: Int = DefaultThemeSeedArgb,
     val styleName: String = "",
     val pureBlack: Boolean = false,
+    val neumorphic: Boolean = true,
 ) {
 
     fun isDark(systemDark: Boolean): Boolean = when (mode) {
@@ -61,6 +62,12 @@ object ThemeSettingsStore {
             transform = { it.copy(pureBlack = value) },
         )
 
+    fun setNeumorphic(value: Boolean) =
+        slot.set(
+            persist = { KV.put(KVKeys.THEME_NEUMORPHIC, it.neumorphic) },
+            transform = { it.copy(neumorphic = value) },
+        )
+
     internal fun reloadForTest() = slot.reload { load() }
 
     private fun load(): ThemeSettingsSnapshot = ThemeSettingsSnapshot(
@@ -69,5 +76,6 @@ object ThemeSettingsStore {
         seedArgb = KV.get(KVKeys.THEME_SEED, DefaultThemeSeedArgb),
         styleName = KV.get(KVKeys.THEME_PALETTE_STYLE, ""),
         pureBlack = KV.get(KVKeys.THEME_PURE_BLACK, false),
+        neumorphic = KV.get(KVKeys.THEME_NEUMORPHIC, true),
     )
 }

@@ -19,6 +19,7 @@ internal fun PlaybackSettingsSnapshot.toUi(): PlaybackSettingsUi = PlaybackSetti
     exoCacheSizeMb = exoCacheSizeMb,
     preloadNextEpisode = preloadNextEpisode,
     preloadDuration = preloadDuration,
+    pictureInPicture = pictureInPicture,
 )
 
 internal fun playbackSettingsActions(): PlaybackSettingsActions = PlaybackSettingsActions(
@@ -42,4 +43,5 @@ internal fun playbackSettingsActions(): PlaybackSettingsActions = PlaybackSettin
     setExoCacheSizeMb = PlaybackSettingsStore::setExoCacheSizeMb,
     setPreloadNextEpisode = PlaybackSettingsStore::setPreloadNextEpisode,
     setPreloadDuration = PlaybackSettingsStore::setPreloadDuration,
+    setPictureInPicture = PlaybackSettingsStore::setPictureInPicture,
 )

@@ -1,6 +1,8 @@
 package com.github.avbox.osc.ui.page
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,6 +55,7 @@ import com.github.avbox.osc.ui.components.SettingsOptionMenuRow
 import com.github.avbox.osc.ui.components.SettingsRow
 import com.github.avbox.osc.ui.platform.PlatformToast
 import com.github.avbox.osc.ui.platform.appBadgeShape
+import com.github.avbox.osc.ui.theme.neumorphic
 import com.github.avbox.shared.ui.resources.*
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -59,6 +64,7 @@ import org.jetbrains.compose.resources.stringResource
 data class SettingsPageUi(
     val versionName: String = "",
     val appIcon: Painter? = null,
+    val avatar: ImageBitmap? = null,
     val cacheSizeText: String = "",
     val defaultLoadLive: Boolean = false,
     val historyLimitLabel: String = "",
@@ -78,6 +84,8 @@ data class SettingsPageActions(
     val openGithub: () -> Unit,
     val exportBackup: (() -> Unit)? = null,
     val importBackup: (() -> Unit)? = null,
+    val pickAvatar: (() -> Unit)? = null,
+    val resetAvatar: (() -> Unit)? = null,
     val setDefaultLoadLive: (Boolean) -> Unit,
     val setHistoryLimit: (Int) -> Unit,
     val setDohIndex: (Int) -> Unit,
@@ -95,6 +103,7 @@ fun SettingsPage(
     val navBottom = contentPadding.calculateBottomPadding()
     val openLogs = actions.openLogs
     var aboutSheet by remember { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     val cacheClearedText = stringResource(Res.string.toast_cache_cleared)
 
     val listState = rememberScrollState()
@@ -119,7 +128,14 @@ fun SettingsPage(
         ) {
             Spacer(Modifier.height(topPad - 20.dp))
 
-            AppInfoHeaderCard(versionName = ui.versionName, appIcon = ui.appIcon)
+            SettingsSearchField(searchQuery) { searchQuery = it }
+
+            if (searchQuery.isNotBlank()) {
+                SettingsSearchResults(searchQuery, actions, showLive) { searchQuery = "" }
+                return@Column
+            }
+
+            AppInfoHeaderCard(ui = ui, actions = actions)
 
             SettingsGroup(title = null) {
                 SettingsCard(SettingsCardPosition.FIRST) {
@@ -361,12 +377,41 @@ private val AppBadgeSize = 76.dp
 private const val AppIconGlyphScale = 1.26f
 
 @Composable
-private fun AppInfoHeaderCard(versionName: String, appIcon: Painter?) {
+private fun AppInfoHeaderCard(ui: SettingsPageUi, actions: SettingsPageActions) {
+    val versionName = ui.versionName
+    val appIcon = ui.appIcon
+    val avatar = ui.avatar
+    val pickAvatar = actions.pickAvatar
+    var showAvatarDialog by rememberSaveable { mutableStateOf(false) }
+    if (showAvatarDialog) {
+        AVBoxAlertDialog(
+            onDismissRequest = { showAvatarDialog = false },
+            title = { Text(stringResource(Res.string.settings_avatar_title)) },
+            text = { Text(stringResource(Res.string.settings_avatar_message)) },
+            dismissButton = {
+                TextButton(onClick = {
+                    showAvatarDialog = false
+                    actions.resetAvatar?.invoke()
+                }) {
+                    Text(stringResource(Res.string.settings_avatar_reset))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showAvatarDialog = false
+                    pickAvatar?.invoke()
+                }) {
+                    Text(stringResource(Res.string.settings_avatar_change))
+                }
+            },
+        )
+    }
     val scheme = MaterialTheme.colorScheme
     val contentColor = scheme.onPrimaryContainer
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .neumorphic(HeaderCardShape)
             .clip(HeaderCardShape)
             .background(scheme.primaryContainer)
             .padding(horizontal = 20.dp, vertical = 18.dp),
@@ -377,10 +422,20 @@ private fun AppInfoHeaderCard(versionName: String, appIcon: Painter?) {
                 modifier = Modifier
                     .size(AppBadgeSize)
                     .clip(appBadgeShape())
-                    .background(scheme.surfaceBright),
+                    .background(scheme.surfaceBright)
+                    .clickable(enabled = pickAvatar != null) {
+                        if (avatar == null) pickAvatar?.invoke() else showAvatarDialog = true
+                    },
                 contentAlignment = Alignment.Center,
             ) {
-                if (appIcon != null) {
+                if (avatar != null) {
+                    Image(
+                        bitmap = avatar,
+                        contentDescription = stringResource(Res.string.settings_avatar_title),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(AppBadgeSize),
+                    )
+                } else if (appIcon != null) {
                     Icon(
                         painter = appIcon,
                         contentDescription = null,

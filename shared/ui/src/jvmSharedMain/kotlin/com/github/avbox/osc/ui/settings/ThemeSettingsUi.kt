@@ -8,6 +8,7 @@ data class ThemeSettingsActions(
     val setSeed: (Int) -> Unit = {},
     val setStyle: (PaletteStyle) -> Unit = {},
     val setPureBlack: (Boolean) -> Unit = {},
+    val setNeumorphic: ((Boolean) -> Unit)? = null,
 )
 
 data class GlassSettingsActions(

@@ -1,6 +1,8 @@
 package com.github.avbox.osc.ui.theme
 
+import com.github.avbox.osc.util.DefaultThemeSeedArgb
 import com.github.avbox.shared.ui.resources.Res
+import com.github.avbox.shared.ui.resources.theme_seed_none
 import com.github.avbox.shared.ui.resources.theme_seed_blue
 import com.github.avbox.shared.ui.resources.theme_seed_cyan
 import com.github.avbox.shared.ui.resources.theme_seed_green
@@ -24,6 +26,7 @@ import org.jetbrains.compose.resources.StringResource
 val BlueSeedArgb: Int = 0xFF1B6EF3.toInt()
 
 val PresetSeeds: List<Pair<StringResource, Int>> = listOf(
+    Res.string.theme_seed_none to DefaultThemeSeedArgb,
     Res.string.theme_seed_red to 0xFFD02020.toInt(),
     Res.string.theme_seed_orange to 0xFFE07A00.toInt(),
     Res.string.theme_seed_yellow to 0xFFB08000.toInt(),

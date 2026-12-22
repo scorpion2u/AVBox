@@ -11,6 +11,7 @@ data class ThemeConfig(
     val seedArgb: Int,
     val style: PaletteStyle,
     val pureBlack: Boolean,
+    val neumorphic: Boolean = true,
 )
 
 val DefaultPaletteStyle: PaletteStyle = PaletteStyle.TonalSpot
@@ -22,6 +23,10 @@ val DefaultThemeConfig: ThemeConfig = ThemeConfig(
     style = DefaultPaletteStyle,
     pureBlack = false,
 )
+
+/** 默认灰色种子("无色")固定用单色样式,保证不带任何彩色;其他颜色按所选样式。 */
+fun themePaletteStyle(name: String, seedArgb: Int): PaletteStyle =
+    if (seedArgb == DefaultThemeSeedArgb) PaletteStyle.Monochrome else paletteStyleByName(name)
 
 fun paletteStyleByName(name: String): PaletteStyle =
     runCatching { PaletteStyle.valueOf(name) }.getOrDefault(DefaultPaletteStyle)

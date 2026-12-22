@@ -186,6 +186,18 @@ fun PlaySettingsScreen(
                         onCheckedChange = actions.setPreferAac,
                     )
                 }
+                val setPictureInPicture = actions.setPictureInPicture
+                if (setPictureInPicture != null) {
+                    SettingsCard(SettingsCardPosition.MIDDLE) {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_play_pip),
+                            leadingIconRes = Res.drawable.ic_play_scale,
+                            subtitle = stringResource(Res.string.settings_play_pip_subtitle),
+                            checked = config.pictureInPicture,
+                            onCheckedChange = setPictureInPicture,
+                        )
+                    }
+                }
                 SettingsCard(SettingsCardPosition.LAST) {
                     SettingsSwitchRow(
                         title = stringResource(Res.string.settings_music_page),

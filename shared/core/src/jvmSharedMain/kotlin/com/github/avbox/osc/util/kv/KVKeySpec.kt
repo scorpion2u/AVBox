@@ -132,6 +132,7 @@ class KVKeySpec : KVDecoder.TypeRegistry {
             register(KVKeys.LIQUID_GLASS_CONTROLS, false)
             register(KVKeys.LIQUID_GLASS_DISPERSION, false)
             register(KVKeys.THEME_PURE_BLACK, false)
+            register(KVKeys.THEME_NEUMORPHIC, true)
             register(KVKeys.TMDB_ENABLE, true)
 
             register(KVKeys.LIQUID_GLASS_BLUR, 0f)
