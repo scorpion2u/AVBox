@@ -343,7 +343,7 @@ private fun AppInfoHeaderCard(versionName: String, appIcon: Painter?) {
             Spacer(Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "AudioVideoBox",
+                    text = "Vplay",
                     style = MaterialTheme.typography.headlineMedium,
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,

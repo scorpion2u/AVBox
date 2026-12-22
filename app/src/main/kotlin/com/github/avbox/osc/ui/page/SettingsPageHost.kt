@@ -56,7 +56,7 @@ fun SettingsPageHost(contentPadding: PaddingValues = PaddingValues(0.dp)) {
     SettingsPage(
         ui = SettingsPageUi(
             versionName = versionName,
-            appIcon = painterResource(R.drawable.ic_launcher_foreground),
+            appIcon = painterResource(R.drawable.ic_launcher_monochrome),
             cacheSizeText = state.cacheSizeText,
             defaultLoadLive = ui.defaultLoadLive,
             historyLimitLabel = historyLimitLabel,
