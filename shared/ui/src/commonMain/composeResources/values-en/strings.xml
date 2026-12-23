@@ -692,4 +692,13 @@
     <string name="toast_webdav_uploaded">Backup uploaded</string>
     <string name="toast_webdav_failed">WebDAV failed</string>
     <string name="toast_webdav_working">Connecting…</string>
+    <string name="tab_music">Music</string>
+    <string name="music_tab_local">Local</string>
+    <string name="music_tab_recent">Recent</string>
+    <string name="music_tab_favorites">Favorites</string>
+    <string name="music_local_name">Local music</string>
+    <string name="music_permission_hint">Permission is needed to read songs on this phone</string>
+    <string name="music_permission_grant">Allow</string>
+    <string name="music_empty_local">No songs found on this phone</string>
+    <string name="music_empty_list">Nothing yet. Songs you play or favorite in the music player appear here</string>
 </resources>

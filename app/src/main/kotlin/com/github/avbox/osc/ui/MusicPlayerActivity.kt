@@ -1,5 +1,7 @@
 package com.github.avbox.osc.ui
 
+import com.github.avbox.osc.player.BackgroundMusic
+import com.github.avbox.osc.data.MusicLibrary
 import androidx.activity.viewModels
 import android.content.Context
 import android.content.Intent
@@ -53,11 +55,13 @@ class MusicPlayerActivity : BaseActivity(), PlaybackPage {
 
     companion object {
         private const val EXTRA_HISTORY_SOURCE_KEY = "historySourceKey"
+        private const val EXTRA_AUTO_PLAY = "autoPlay"
 
-        fun start(context: Context, historySourceKey: String? = null) {
+        fun start(context: Context, historySourceKey: String? = null, autoPlay: Boolean = false) {
             context.startActivity(
                 Intent(context, MusicPlayerActivity::class.java)
-                    .putExtra(EXTRA_HISTORY_SOURCE_KEY, historySourceKey),
+                    .putExtra(EXTRA_HISTORY_SOURCE_KEY, historySourceKey)
+                    .putExtra(EXTRA_AUTO_PLAY, autoPlay),
             )
         }
     }
@@ -136,11 +140,15 @@ class MusicPlayerActivity : BaseActivity(), PlaybackPage {
             }
         }
         dataViewModel.initPlayMode()
-        dataViewModel.refreshCollected(sourceKey, vod.id)
+        if (!isLocal()) dataViewModel.refreshCollected(sourceKey, vod.id)
         refreshMeta()
         syncLyric()
         controller.setMusicAudioOnly(true)
         ready = true
+        if (intent?.getBooleanExtra(EXTRA_AUTO_PLAY, false) == true) {
+            intent.removeExtra(EXTRA_AUTO_PLAY)
+            engine.play(true)
+        }
         startPositionTick()
     }
 
@@ -180,13 +188,25 @@ class MusicPlayerActivity : BaseActivity(), PlaybackPage {
         if (ready || engine.attachedPage() === this) {
             dataViewModel.clearTip()
             syncHistory()
-            controller.setMusicAudioOnly(false)
-            if (isoBailed) {
-                engine.detachForHandover(this)
+            val keepPlaying = !isoBailed && isFinishing && (isLocal() || controller.isAudioOnlyContent())
+            if (keepPlaying) {
+                BackgroundMusic.nextIndex = { index, size ->
+                    when (val action = dataViewModel.songCompletedAction(index, size)) {
+                        SongAction.None -> null
+                        SongAction.Replay -> index
+                        is SongAction.Play -> action.index
+                    }
+                }
+                engine.keepMusicInBackground(this)
             } else {
-                engine.detach(this)
+                controller.setMusicAudioOnly(false)
+                if (isoBailed) {
+                    engine.detachForHandover(this)
+                } else {
+                    engine.detach(this)
+                }
+                controller.stopLoadWebView(true)
             }
-            controller.stopLoadWebView(true)
         }
         super.onDestroy()
     }
@@ -278,7 +298,10 @@ class MusicPlayerActivity : BaseActivity(), PlaybackPage {
         syncHistory()
     }
 
+    private fun isLocal(): Boolean = BackgroundMusic.isLocal(sourceKey, vod)
+
     private fun syncHistory() {
+        if (isLocal()) return
         dataViewModel.syncHistory(historySourceKey, vod)
     }
 
@@ -303,7 +326,10 @@ class MusicPlayerActivity : BaseActivity(), PlaybackPage {
     }
 
     private fun toggleCollect() {
-        dataViewModel.toggleCollect(sourceKey, vod)
+        val item = BackgroundMusic.currentItem(sourceKey, vod)
+        val favorite = !ui.collected
+        item?.let { MusicLibrary.setFavorite(it, favorite) }
+        if (isLocal()) ui.updateCollected(favorite) else dataViewModel.toggleCollect(sourceKey, vod)
     }
 
     private fun showCast() {
@@ -346,6 +372,10 @@ class MusicPlayerActivity : BaseActivity(), PlaybackPage {
             queueIndex = vod.playIndex,
             seedKey = vod.id.orEmpty() + "#" + vod.playIndex,
         )
+        BackgroundMusic.currentItem(sourceKey, vod)?.let {
+            MusicLibrary.addRecent(it)
+            if (it.local) ui.updateCollected(MusicLibrary.isFavorite(it))
+        }
     }
 
     private fun syncLyric() {

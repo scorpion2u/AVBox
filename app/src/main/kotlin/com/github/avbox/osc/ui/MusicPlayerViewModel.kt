@@ -24,6 +24,19 @@ internal sealed interface SongAction {
     class Play(val index: Int, val removeProgress: Boolean) : SongAction
 }
 
+internal fun nextSongAction(mode: MusicPlayMode, playIndex: Int, queueSize: Int): SongAction = when (mode) {
+    MusicPlayMode.SINGLE -> SongAction.Replay
+    MusicPlayMode.LIST -> {
+        if (queueSize <= 0) {
+            SongAction.None
+        } else {
+            val next = (playIndex + 1) % queueSize
+            if (next == playIndex) SongAction.Replay else SongAction.Play(next, true)
+        }
+    }
+    MusicPlayMode.ORDER -> SongAction.Play(playIndex + 1, true)
+}
+
 internal class MusicPlayerViewModel : ViewModel() {
 
     val ui = MusicPlayerState()
@@ -38,18 +51,8 @@ internal class MusicPlayerViewModel : ViewModel() {
         MusicSettingsStore.setPlayMode(mode.name)
     }
 
-    fun songCompletedAction(playIndex: Int, queueSize: Int): SongAction = when (ui.playMode) {
-        MusicPlayMode.SINGLE -> SongAction.Replay
-        MusicPlayMode.LIST -> {
-            if (queueSize <= 0) {
-                SongAction.None
-            } else {
-                val next = (playIndex + 1) % queueSize
-                if (next == playIndex) SongAction.Replay else SongAction.Play(next, true)
-            }
-        }
-        MusicPlayMode.ORDER -> SongAction.Play(playIndex + 1, true)
-    }
+    fun songCompletedAction(playIndex: Int, queueSize: Int): SongAction =
+        nextSongAction(ui.playMode, playIndex, queueSize)
 
     fun applyTick(positionMs: Long, durationMs: Long, buffering: Boolean, playing: Boolean) {
         ui.applyTick(positionMs, durationMs, buffering, playing)

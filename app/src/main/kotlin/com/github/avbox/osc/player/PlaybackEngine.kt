@@ -1,5 +1,7 @@
 package com.github.avbox.osc.player
 
+import com.github.avbox.osc.util.SleepTimer
+import com.github.avbox.osc.data.MusicLibrary
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -93,7 +95,7 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
     private var serviceLostWasPlaying: Boolean = false
 
     private val idleRelease: Runnable = Runnable {
-        if (released || liveMode || attachedPage() != null) return@Runnable
+        if (released || liveMode || attachedPage() != null || BackgroundMusic.active.value) return@Runnable
         AppLog.i(TAG + " idle release: no host for " + (IDLE_RELEASE_DELAY_MS / 1000) + "s")
         release()
         PlaybackService.onEngineReleased(this@PlaybackEngine)
@@ -171,6 +173,10 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
             return
         }
         val page = attachedPage()
+        if (page == null && BackgroundMusic.active.value && playState == PlayState.COMPLETED) {
+            onBackgroundSongCompleted()
+            return
+        }
         if (page != null && !page.isAudioOnlyPage()) {
             if (playState == PlayState.COMPLETED) {
                 controller.onPlaybackCompleted()
@@ -182,6 +188,7 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
 
     fun enterLiveState(): Boolean {
         if (released || liveMode) return false
+        stopBackgroundMusic()
         val page = attachedPage()
         if (page != null) detach(page)
         controller.stopMusicSessionForFailedPlayback()
@@ -203,6 +210,7 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
     fun enterLive() {
         if (released) return
         progressSampler.flushNow()
+        stopBackgroundMusic()
         controller.clearSession()
         controller.clearStartedContent()
         AppLog.i(TAG + " enter live mode")
@@ -274,6 +282,7 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
     fun attach(page: PlaybackPage) {
         if (released) return
         if (liveMode) exitLiveState()
+        if (page.isAudioOnlyPage()) BackgroundMusic.setActive(false) else stopBackgroundMusic()
         pageRef = WeakReference(page)
         if (!videoView.isPlaying) videoView.coverVideoFrame()
         val bridge = page.viewBridge()
@@ -382,6 +391,7 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
     fun release() {
         if (released) return
         released = true
+        BackgroundMusic.setActive(false)
         serviceLostKept = false
         serviceLostWasPlaying = false
         liveFlag = false
@@ -452,9 +462,67 @@ class PlaybackEngine(context: Context) : PlaybackHostApi, VideoCodecObserver {
     }
 
     override fun playNext(rmProgress: Boolean) {
+        if (BackgroundMusic.active.value) playQueueAt((controller.vod()?.playIndex ?: return) + 1)
     }
 
     override fun playPrevious() {
+        if (BackgroundMusic.active.value) playQueueAt((controller.vod()?.playIndex ?: return) - 1)
+    }
+
+    private fun queueSize(): Int {
+        val vod = controller.vod() ?: return 0
+        return vod.seriesMap?.get(vod.playFlag)?.size ?: 0
+    }
+
+    private fun playQueueAt(index: Int) {
+        val vod = controller.vod() ?: return
+        if (index < 0 || index >= queueSize() || index == vod.playIndex) return
+        controller.beginSwitchPlayback()
+        controller.updateSelection(vod.playFlag, index)
+        controller.clearTriedLines()
+        controller.setReusePlayerOnSwitch(true)
+        play(BackgroundMusic.isLocal(controller.sourceKey(), controller.vod()))
+        val current = controller.vod() ?: return
+        BackgroundMusic.currentItem(controller.sourceKey().orEmpty(), current)?.let { MusicLibrary.addRecent(it) }
+    }
+
+    private fun onBackgroundSongCompleted() {
+        if (SleepTimer.state.value.minutes == SleepTimer.END_OF_EPISODE) {
+            SleepTimer.clear()
+            return
+        }
+        val index = controller.vod()?.playIndex ?: return
+        val next = BackgroundMusic.nextIndex(index, queueSize()) ?: return
+        if (next != index) {
+            playQueueAt(next)
+            return
+        }
+        controller.beginSwitchPlayback()
+        controller.clearTriedLines()
+        controller.setReusePlayerOnSwitch(true)
+        play(true)
+    }
+
+    /** 音乐页退出但继续播放：画面解绑，会话与通知交给引擎自己维持。 */
+    fun keepMusicInBackground(page: PlaybackPage) {
+        if (released || liveMode) return
+        BackgroundMusic.setActive(true)
+        detach(page, true)
+        controller.updateMusicSession()
+    }
+
+    fun stopBackgroundMusic() {
+        if (released || !BackgroundMusic.active.value) return
+        BackgroundMusic.setActive(false)
+        videoView.saveCurrentProgress()
+        videoView.pause()
+        videoView.stopPlaybackKeepPlayer()
+        controller.stopPlaybackForPageExit()
+        controller.clearStartedContent()
+        controller.setMusicAudioOnly(false)
+        controller.stopMusicSession()
+        PlaybackService.forceStopSession(appContext)
+        scheduleIdleRelease()
     }
 
     override fun selectQuality(position: Int): Boolean = false

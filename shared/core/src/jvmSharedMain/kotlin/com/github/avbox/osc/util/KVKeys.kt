@@ -119,6 +119,8 @@ object KVKeys {
     const val WEBDAV_URL = "webdav_url"
     const val WEBDAV_USER = "webdav_user"
     const val WEBDAV_PASSWORD = "webdav_password"
+    const val MUSIC_RECENT = "music_recent"
+    const val MUSIC_FAVORITES = "music_favorites"
     const val THUNDER_IMEI = "thunder_imei"
     const val THUNDER_MAC = "thunder_mac"
     const val LOCAL_SOURCE_TREES = "local_source_trees"

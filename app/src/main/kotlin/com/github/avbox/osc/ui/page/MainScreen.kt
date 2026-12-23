@@ -90,6 +90,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private enum class AppTab(val labelRes: StringResource, val icon: DrawableResource) {
     HOME(Res.string.tab_home, Res.drawable.ic_tab_home),
+    MUSIC(Res.string.tab_music, Res.drawable.ic_music_page),
     RECORDS(Res.string.tab_records, Res.drawable.ic_tab_records),
     FOLLOWING(Res.string.tab_following, Res.drawable.ic_tab_following),
     SETTINGS(Res.string.tab_mine, Res.drawable.ic_tab_mine),
@@ -141,6 +142,8 @@ private fun MainContent() {
         AppTab.entries.toList()
     }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
+    val musicViewModel: MusicTabViewModel = viewModel()
+    val miniActive by musicViewModel.miniActive.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         if (homeViewModel.defaultLiveLaunched) return@LaunchedEffect
@@ -236,6 +239,8 @@ private fun MainContent() {
 
         else -> PaddingValues(0.dp)
     }
+    // 液态玻璃导航栏是浮层，系统样式导航栏占 80dp，迷你条都要垫在它上面。
+    val miniBottom = if (liquidGlassEnabled) navReserve + 8.dp else 88.dp
     val tabLabels = tabs.map { stringResource(it.labelRes) }
     val glassTabs = remember(tabLabels) {
         tabs.mapIndexed { index, tab -> GlassTabItem(tab.icon, tabLabels[index]) }
@@ -284,11 +289,7 @@ private fun MainContent() {
                                                 contentDescription = stringResource(tab.labelRes),
                                             )
                                         },
-                                        label = if (selected) {
-                                            { Text(stringResource(tab.labelRes)) }
-                                        } else {
-                                            null
-                                        },
+                                        label = { Text(stringResource(tab.labelRes)) },
                                     )
                                 }
                             }
@@ -326,6 +327,7 @@ private fun MainContent() {
                             CompositionLocalProvider(LocalLifecycleOwner provides pageLifecycleOwner) {
                                 when (tabs[page]) {
                                     AppTab.HOME -> HomePage(homeViewModel, pageContentPadding)
+                                    AppTab.MUSIC -> MusicPageHost(contentPadding = pageContentPadding)
                                     AppTab.RECORDS -> RecordsPageHost(contentPadding = pageContentPadding)
                                     AppTab.FOLLOWING -> FollowingPageHost(contentPadding = pageContentPadding)
                                     AppTab.SETTINGS -> SettingsPageHost(contentPadding = pageContentPadding)
@@ -411,6 +413,15 @@ private fun MainContent() {
                         }
                     }
                 }
+            }
+            if (miniActive) {
+                MiniPlayerBar(
+                    vm = musicViewModel,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(bottom = if (railMode) 8.dp else miniBottom),
+                )
             }
             SheetHost(sheetHost)
         }

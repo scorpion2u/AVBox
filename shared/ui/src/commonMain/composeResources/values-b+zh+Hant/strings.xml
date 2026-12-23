@@ -692,4 +692,13 @@
     <string name="toast_webdav_uploaded">備份已上傳到雲端</string>
     <string name="toast_webdav_failed">WebDAV 操作失敗</string>
     <string name="toast_webdav_working">正在連接雲端…</string>
+    <string name="tab_music">音樂</string>
+    <string name="music_tab_local">本地</string>
+    <string name="music_tab_recent">最近聽過</string>
+    <string name="music_tab_favorites">收藏</string>
+    <string name="music_local_name">本地音樂</string>
+    <string name="music_permission_hint">需要權限才能讀取手機裡的歌曲</string>
+    <string name="music_permission_grant">允許讀取</string>
+    <string name="music_empty_local">手機裡沒有找到歌曲</string>
+    <string name="music_empty_list">還沒有內容，在音樂播放頁聽歌或點收藏後會出現在這裡</string>
 </resources>
