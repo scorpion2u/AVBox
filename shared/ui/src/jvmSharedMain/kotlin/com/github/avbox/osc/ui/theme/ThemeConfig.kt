@@ -26,7 +26,12 @@ val DefaultThemeConfig: ThemeConfig = ThemeConfig(
 
 /** 默认灰色种子("无色")固定用单色样式,保证不带任何彩色;其他颜色按所选样式。 */
 fun themePaletteStyle(name: String, seedArgb: Int): PaletteStyle =
-    if (seedArgb == DefaultThemeSeedArgb) PaletteStyle.Monochrome else paletteStyleByName(name)
+    if (seedArgb == DefaultThemeSeedArgb || isGray(seedArgb)) PaletteStyle.Monochrome else paletteStyleByName(name)
+
+private fun isGray(argb: Int): Boolean {
+    val red = argb shr 16 and 0xFF
+    return red == (argb shr 8 and 0xFF) && red == (argb and 0xFF)
+}
 
 fun paletteStyleByName(name: String): PaletteStyle =
     runCatching { PaletteStyle.valueOf(name) }.getOrDefault(DefaultPaletteStyle)

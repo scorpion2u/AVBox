@@ -22,12 +22,12 @@ private val LightBase = Color(0xFFE8E9ED)
 private val DarkBase = Color(0xFF2A2C30)
 
 /** 新拟物要求卡片与背景同色,层次全靠阴影,所以把各级底色统一到一个中性灰。 */
-fun ColorScheme.toNeumorphic(dark: Boolean, tinted: Boolean): ColorScheme {
+fun ColorScheme.toNeumorphic(dark: Boolean, tint: Color?): ColorScheme {
     val neutral = if (dark) DarkBase else LightBase
     // 选了颜色时让底色也带上一点,否则只有个别按钮变色,看起来像没生效。
-    val base = if (tinted) lerp(neutral, primary, 0.10f) else neutral
+    val base = if (tint != null) lerp(neutral, tint, 0.14f) else neutral
     val raised = lerp(base, if (dark) Color.White else Color.Black, 0.05f)
-    val accent = lerp(base, primary, if (tinted) 0.28f else 0.16f)
+    val accent = lerp(base, primary, if (tint != null) 0.32f else 0.16f)
     return copy(
         background = base,
         surface = base,

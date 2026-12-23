@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import com.github.avbox.osc.util.DefaultThemeSeedArgb
 import com.github.avbox.osc.util.ThemeSource
 
@@ -28,7 +29,9 @@ fun AVBoxTheme(
 ) {
     val darkTheme = config.isDark(isSystemDarkTheme())
     val platformScheme = platformColorScheme(darkTheme, config.source != ThemeSource.CUSTOM)
-    val baseScheme = resolveThemeScheme(platformScheme, config, darkTheme)
+    val customColor = config.source == ThemeSource.CUSTOM && config.seedArgb != DefaultThemeSeedArgb
+    val resolved = resolveThemeScheme(platformScheme, config, darkTheme)
+    val baseScheme = if (customColor) resolved.withSeedColor(Color(config.seedArgb), darkTheme) else resolved
     val pureBlack = darkTheme && config.pureBlack
     // 纯黑底上阴影看不见,纯黑优先。
     val neumorphic = config.neumorphic && !pureBlack
@@ -36,7 +39,11 @@ fun AVBoxTheme(
         pureBlack -> baseScheme.toPureBlack()
         neumorphic -> baseScheme.toNeumorphic(
             dark = darkTheme,
-            tinted = config.source != ThemeSource.CUSTOM || config.seedArgb != DefaultThemeSeedArgb,
+            tint = when {
+                customColor -> Color(config.seedArgb)
+                config.source != ThemeSource.CUSTOM -> baseScheme.primary
+                else -> null
+            },
         )
         else -> baseScheme
     }
