@@ -34,6 +34,8 @@ class PlayerUiState {
 
     var controlsVisible: Boolean by mutableStateOf(false)
         private set
+    var pictureInPictureAvailable: Boolean by mutableStateOf(false)
+        private set
     var dragging: Boolean by mutableStateOf(false)
         private set
     var seekPreviewPositionMs: Long by mutableStateOf(0L)
@@ -301,6 +303,10 @@ class PlayerUiState {
 
     fun updateLockState(value: LockVisibility) {
         lockState = value
+    }
+
+    fun updatePictureInPictureAvailable(value: Boolean) {
+        pictureInPictureAvailable = value
     }
 
     fun updateLocked(value: Boolean) {
@@ -646,6 +652,7 @@ interface PlayerActions {
     fun onTimeResetClicked()
     fun onEpisodeClicked()
     fun onCastClicked()
+    fun onPictureInPictureClicked() = Unit
     fun onSubtitleClicked()
     fun onAudioTrackClicked()
     fun onVideoTrackClicked()

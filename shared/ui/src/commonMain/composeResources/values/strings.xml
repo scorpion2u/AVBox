@@ -667,7 +667,7 @@
     <string name="player_notification_pause">暂停</string>
     <string name="player_notification_play">播放</string>
     <string name="settings_play_pip">画中画</string>
-    <string name="settings_play_pip_subtitle">全屏播放时按主屏键，缩成小窗继续看</string>
+    <string name="settings_play_pip_subtitle">全屏播放时点画中画按钮或按主屏键，缩成小窗继续看</string>
     <string name="settings_search_hint">搜索设置</string>
     <string name="settings_search_empty">没有匹配的设置</string>
     <string name="settings_avatar_title">头像</string>
@@ -677,4 +677,5 @@
     <string name="toast_avatar_failed">头像设置失败</string>
     <string name="theme_neumorphic">拟物风格</string>
     <string name="theme_seed_none">无色</string>
+    <string name="settings_nav_following_hidden">导航栏隐藏追剧</string>
 </resources>

@@ -109,4 +109,5 @@
     <string name="toast_backup_exported">備份已匯出</string>
     <string name="toast_backup_export_failed">備份失敗</string>
     <string name="toast_backup_import_failed">還原失敗，請確認選擇的是備份檔案</string>
+    <string name="settings_nav_following_hidden">導航欄隱藏追劇</string>
 </resources>

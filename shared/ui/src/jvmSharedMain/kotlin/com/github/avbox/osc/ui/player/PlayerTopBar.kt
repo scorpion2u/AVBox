@@ -64,12 +64,23 @@ fun PlayerActionIcons(
     iconSize: Dp = playerDim(PlayerDims.VS_40),
     spread: Boolean = false,
     showCast: Boolean = true,
+    showPictureInPicture: Boolean = false,
 ) {
     Row(
         modifier,
         horizontalArrangement = if (spread) Arrangement.Start else Arrangement.spacedBy(playerDim(PlayerDims.VS_8)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (showPictureInPicture) {
+            PlayerActionIconButton(
+                iconRes = Res.drawable.ic_player_pip,
+                contentDescription = stringResource(Res.string.settings_play_pip),
+                box = size,
+                iconSize = iconSize,
+                expand = spread,
+                onClick = actions::onPictureInPictureClicked,
+            )
+        }
         if (showCast) {
             PlayerActionIconButton(
                 iconRes = Res.drawable.ic_detail_cast,
@@ -287,7 +298,11 @@ fun PlayerTopBar(state: PlayerUiState, actions: PlayerActions, showCast: Boolean
                             )
                         }
                         if (showActionsInTopBar) {
-                            PlayerActionIcons(actions = actions, showCast = showCast)
+                            PlayerActionIcons(
+                                actions = actions,
+                                showCast = showCast,
+                                showPictureInPicture = state.pictureInPictureAvailable && !state.inlineMode,
+                            )
                         }
                     }
                 }

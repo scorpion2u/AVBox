@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +53,10 @@ fun ThemeColorPickerSheet(
     onDismiss: () -> Unit,
 ) {
     val initialHsv = remember(initialColor) { argbToHsv(initialColor) }
-    var hsv by remember { mutableStateOf(initialHsv.copyOf()) }
+    // 灰色起点的亮度只有一半,直接选色会发灰发暗,这里先提亮。
+    var hsv by remember {
+        mutableStateOf(initialHsv.copyOf().also { if (it[1] == 0f) it[2] = 0.9f })
+    }
     val currentColor = remember(hsv) { hsvToArgb(hsv) }
 
     AVBoxBottomSheet(onDismissRequest = onDismiss, title = title) {
@@ -153,15 +157,20 @@ private fun HueSatWheelPicker(
         )
     }
 
+    // pointerInput(Unit) 只启动一次,必须经由 updatedState 读最新值,否则拖过亮度条后再点色轮会被打回初值。
+    val latestHsv by rememberUpdatedState(hsv)
+    val latestOnHsvChanged by rememberUpdatedState(onHsvChanged)
+
     Canvas(
         modifier = modifier
             .size(wheelSize)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
-                    updateHsvFromTouch(down.position, radiusPx, hsv, onHsvChanged)
+                    down.consume()
+                    updateHsvFromTouch(down.position, radiusPx, latestHsv, latestOnHsvChanged)
                     drag(down.id) { change ->
-                        updateHsvFromTouch(change.position, radiusPx, hsv, onHsvChanged)
+                        updateHsvFromTouch(change.position, radiusPx, latestHsv, latestOnHsvChanged)
                         change.consume()
                     }
                 }

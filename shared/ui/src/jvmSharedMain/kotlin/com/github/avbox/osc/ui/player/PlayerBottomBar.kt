@@ -123,6 +123,7 @@ fun PlayerBottomBar(
                 iconSize = if (state.previewMode) TopBarActionIconSize else playerDim(PlayerDims.VS_40),
                 spread = true,
                 showCast = showCast,
+                showPictureInPicture = state.pictureInPictureAvailable && !state.previewMode,
             )
         }
 

@@ -5,6 +5,7 @@ import com.github.avbox.osc.bean.ParseBean
 import com.github.avbox.osc.data.WatchProgressStore
 import com.github.avbox.osc.data.settings.DanmuSettingsStore
 import com.github.avbox.osc.player.controller.VodControlListener
+import com.github.avbox.osc.ui.DetailActivity
 import com.github.avbox.osc.player.state.DanmuSettingSheetState
 import com.github.avbox.osc.ui.settings.danmuSettingsActions
 import com.github.avbox.osc.ui.settings.toUi
@@ -33,6 +34,10 @@ class PlayContainerControlListener(private val container: PlayContainer) : VodCo
     override fun toggleDanmu(): Boolean {
         val danmu = container.danmuLoadController ?: return false
         return danmu.toggle()
+    }
+
+    override fun requestPictureInPicture() {
+        (container.attachedActivity as? DetailActivity)?.enterPictureInPictureFromButton()
     }
 
     override fun showEpisodes() {

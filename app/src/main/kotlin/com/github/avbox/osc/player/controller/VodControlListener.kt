@@ -42,4 +42,6 @@ interface VodControlListener {
     fun clickCast()
 
     fun requestFullscreen() = Unit
+
+    fun requestPictureInPicture() = Unit
 }

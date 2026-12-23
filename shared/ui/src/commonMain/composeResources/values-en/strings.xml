@@ -667,7 +667,7 @@
     <string name="player_notification_pause">Pause</string>
     <string name="player_notification_play">Play</string>
     <string name="settings_play_pip">Picture-in-picture</string>
-    <string name="settings_play_pip_subtitle">Press Home during full-screen playback to keep watching in a small window</string>
+    <string name="settings_play_pip_subtitle">During full-screen playback, tap the picture-in-picture button or press Home to keep watching in a small window</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_empty">No matching settings</string>
     <string name="settings_avatar_title">Avatar</string>
@@ -677,4 +677,5 @@
     <string name="toast_avatar_failed">Could not set the avatar</string>
     <string name="theme_neumorphic">Neumorphic style</string>
     <string name="theme_seed_none">Colorless</string>
+    <string name="settings_nav_following_hidden">Hide Following in Navigation Bar</string>
 </resources>

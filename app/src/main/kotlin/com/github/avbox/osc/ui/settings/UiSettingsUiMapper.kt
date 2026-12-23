@@ -9,6 +9,7 @@ import com.github.avbox.osc.ui.DetailPlayEntryMode
 internal fun UiSettingsSnapshot.toUi(): UiSettingsUi = UiSettingsUi(
     navAnimationDisabled = navAnimationDisabled,
     navLiveHidden = navLiveHidden,
+    navFollowingHidden = navFollowingHidden,
     defaultLoadLive = defaultLoadLive,
     collectColumns = collectColumns,
     hideStatusBar = hideStatusBar,
@@ -23,6 +24,7 @@ internal fun UiSettingsSnapshot.toUi(): UiSettingsUi = UiSettingsUi(
 internal fun uiSettingsActions(): UiSettingsActions = UiSettingsActions(
     setNavAnimationDisabled = UiSettingsStore::setNavAnimationDisabled,
     setNavLiveHidden = UiSettingsStore::setNavLiveHidden,
+    setNavFollowingHidden = UiSettingsStore::setNavFollowingHidden,
     setDefaultLoadLive = UiSettingsStore::setDefaultLoadLive,
     setCollectColumns = UiSettingsStore::setCollectColumns,
     setHideStatusBar = UiSettingsStore::setHideStatusBar,

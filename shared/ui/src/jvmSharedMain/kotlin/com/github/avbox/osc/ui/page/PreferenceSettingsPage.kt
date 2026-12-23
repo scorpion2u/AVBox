@@ -168,12 +168,20 @@ fun PreferenceSettingsScreen(
                         onCheckedChange = uiActions.setNavAnimationDisabled,
                     )
                 }
-                SettingsCard(SettingsCardPosition.LAST) {
+                SettingsCard(SettingsCardPosition.MIDDLE) {
                     SettingsSwitchRow(
                         title = stringResource(Res.string.settings_nav_live_hidden),
                         leadingIconRes = Res.drawable.ic_pref_nav_live_hidden,
                         checked = ui.navLiveHidden,
                         onCheckedChange = uiActions.setNavLiveHidden,
+                    )
+                }
+                SettingsCard(SettingsCardPosition.LAST) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.settings_nav_following_hidden),
+                        leadingIconRes = Res.drawable.ic_tab_following,
+                        checked = ui.navFollowingHidden,
+                        onCheckedChange = uiActions.setNavFollowingHidden,
                     )
                 }
             }

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 data class UiSettingsSnapshot(
     val navAnimationDisabled: Boolean = false,
     val navLiveHidden: Boolean = false,
+    val navFollowingHidden: Boolean = false,
     val defaultLoadLive: Boolean = false,
     val collectColumns: Int = 3,
     val hideStatusBar: Boolean = false,
@@ -37,6 +38,12 @@ object UiSettingsStore {
         slot.set(
             persist = { KV.put(KVKeys.NAV_LIVE_HIDDEN, it.navLiveHidden) },
             transform = { it.copy(navLiveHidden = value) },
+        )
+
+    fun setNavFollowingHidden(value: Boolean) =
+        slot.set(
+            persist = { KV.put(KVKeys.NAV_FOLLOWING_HIDDEN, it.navFollowingHidden) },
+            transform = { it.copy(navFollowingHidden = value) },
         )
 
     fun setDefaultLoadLive(value: Boolean) =
@@ -98,6 +105,7 @@ object UiSettingsStore {
     private fun load(): UiSettingsSnapshot = UiSettingsSnapshot(
         navAnimationDisabled = KV.get(KVKeys.NAV_ANIMATION_DISABLED, false),
         navLiveHidden = KV.get(KVKeys.NAV_LIVE_HIDDEN, false),
+        navFollowingHidden = KV.get(KVKeys.NAV_FOLLOWING_HIDDEN, false),
         defaultLoadLive = KV.get(KVKeys.DEFAULT_LOAD_LIVE, false),
         collectColumns = KV.get(KVKeys.COLLECT_COLUMNS, 3),
         hideStatusBar = KV.get(KVKeys.HIDE_STATUS_BAR, false),

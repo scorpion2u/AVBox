@@ -172,6 +172,7 @@ class DetailActivity : BaseActivity(), PageHost {
                 it.qualitySelectedListener = PlayContainer.OnQualitySelectedListener { position -> vm.onQualitySelectionAccepted(position) }
             }
             syncFullBoxSideEffects()
+            syncPictureInPictureButton()
             if (appliedFullscreen) armVideoSizeWatch()
         }
         return requireNotNull(playContainer) { "play container not created" }
@@ -530,16 +531,35 @@ class DetailActivity : BaseActivity(), PageHost {
         super.startActivityForResult(intent, requestCode, options)
     }
 
+    private fun pictureInPictureAllowed(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            PlaybackSettingsStore.current.pictureInPicture &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun syncPictureInPictureButton() {
+        playContainer?.setPictureInPictureAvailable(pictureInPictureAllowed())
+    }
+
+    /** 主页键:只在全屏且正在播放时自动进画中画。 */
     private fun enterPictureInPictureIfPlaying() {
+        if (launchingActivity || !vm.fullScreen.value) return
+        if (playContainer?.isVideoPlaying() != true) return
+        enterPictureInPicture()
+    }
+
+    /** 播放界面上的画中画按钮:暂停状态也允许缩小。 */
+    fun enterPictureInPictureFromButton() {
+        enterPictureInPicture()
+    }
+
+    private fun enterPictureInPicture() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        if (launchingActivity || isFinishing || !vm.fullScreen.value) return
-        if (!PlaybackSettingsStore.current.pictureInPicture) return
-        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
+        if (isFinishing || !pictureInPictureAllowed()) return
         val container = playContainer ?: return
-        if (!container.isVideoPlaying()) return
+        val playing = container.isVideoPlaying()
         container.hideControlsForPictureInPicture()
         try {
-            keptPlayingForPictureInPicture = enterPictureInPictureMode(pictureInPictureParams(container, true))
+            keptPlayingForPictureInPicture = enterPictureInPictureMode(pictureInPictureParams(container, playing))
         } catch (e: IllegalStateException) {
             AppLog.e("DetailActivity", e)
         }
@@ -598,6 +618,7 @@ class DetailActivity : BaseActivity(), PageHost {
     override fun onResume() {
         super.onResume()
         launchingActivity = false
+        syncPictureInPictureButton()
         keptPlayingForPictureInPicture = false
         applyStatusBarAppearance()
         playContainer?.hostResume()

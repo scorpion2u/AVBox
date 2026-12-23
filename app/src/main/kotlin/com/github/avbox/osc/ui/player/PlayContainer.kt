@@ -655,6 +655,10 @@ class PlayContainer(activity: Activity) : FrameLayout(activity), CustomAdapt, Pl
 
     fun isVideoPlaying(): Boolean = kernelView?.isPlaying == true && !scheduler.isConfirmedAudioOnly()
 
+    fun setPictureInPictureAvailable(available: Boolean) {
+        playerController.getUiState().updatePictureInPictureAvailable(available)
+    }
+
     fun hideControlsForPictureInPicture() {
         playerController.hideControls()
     }

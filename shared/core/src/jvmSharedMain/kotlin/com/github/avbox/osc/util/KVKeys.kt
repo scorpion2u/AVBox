@@ -70,6 +70,7 @@ object KVKeys {
     const val GESTURE_CONTROL_DISABLED = "gesture_control_disabled"
     const val NAV_ANIMATION_DISABLED = "nav_animation_disabled"
     const val NAV_LIVE_HIDDEN = "nav_live_hidden"
+    const val NAV_FOLLOWING_HIDDEN = "nav_following_hidden"
     const val MUSIC_AUTO_OPEN_PAGE = "music_auto_open_page"
     const val MUSIC_PLAY_MODE = "music_play_mode"
     const val HOME_LAYOUT = "home_layout"

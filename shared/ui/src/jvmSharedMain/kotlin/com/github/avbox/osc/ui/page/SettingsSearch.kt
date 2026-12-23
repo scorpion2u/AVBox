@@ -193,6 +193,7 @@ private fun searchEntries(
                 Res.string.settings_gesture_disable,
                 Res.string.settings_nav_animation_disable,
                 Res.string.settings_nav_live_hidden,
+                Res.string.settings_nav_following_hidden,
                 Res.string.settings_auto_switch_line,
                 Res.string.settings_danmu_switch,
                 Res.string.settings_danmu_api,

@@ -192,6 +192,10 @@ internal class PlayerActionsDelegate(private val host: VideoPlayerController) : 
         host.listener?.clickCast()
     }
 
+    override fun onPictureInPictureClicked() {
+        host.listener?.requestPictureInPicture()
+    }
+
     override fun onSubtitleClicked() {
         host.listener?.selectSubtitle()
         keepControlsAlive()

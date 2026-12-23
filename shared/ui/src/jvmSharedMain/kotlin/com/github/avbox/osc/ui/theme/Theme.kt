@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.github.avbox.osc.util.DefaultThemeSeedArgb
 import com.github.avbox.osc.util.ThemeSource
 
 val LocalGlobalColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
@@ -33,7 +34,10 @@ fun AVBoxTheme(
     val neumorphic = config.neumorphic && !pureBlack
     val colorScheme = when {
         pureBlack -> baseScheme.toPureBlack()
-        neumorphic -> baseScheme.toNeumorphic(darkTheme)
+        neumorphic -> baseScheme.toNeumorphic(
+            dark = darkTheme,
+            tinted = config.source != ThemeSource.CUSTOM || config.seedArgb != DefaultThemeSeedArgb,
+        )
         else -> baseScheme
     }
 
