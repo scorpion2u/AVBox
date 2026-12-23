@@ -1,7 +1,5 @@
 package com.github.avbox.osc.ui.player
 
-import org.jetbrains.compose.resources.StringResource
-import androidx.compose.ui.draw.clip
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -115,10 +113,6 @@ fun PlayerBottomBar(
             }
         }
 
-        if (!state.previewMode && !state.inlineMode) {
-            SkipMarkRow(state = state, actions = actions)
-        }
-
         if (portraitActions && !state.inlineMode) {
             PlayerActionIcons(
                 actions = actions,
@@ -223,51 +217,6 @@ fun PlayerBottomBar(
 
 const val OVERLAY_PILL_ALPHA = 0.2f
 
-/** 跳过片头片尾:播到分界点时点一下记下时间,之后每集自动跳过;长按清除。 */
-@Composable
-private fun SkipMarkRow(state: PlayerUiState, actions: PlayerActions) {
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(playerDim(PlayerDims.VS_10), Alignment.End),
-    ) {
-        SkipMarkButton(
-            time = state.timeStartText,
-            labelRes = Res.string.player_time_start,
-            setRes = Res.string.player_params_set_start,
-            onTap = actions::onTimeStartClicked,
-            onLongClick = actions::onTimeStartLongClicked,
-        )
-        SkipMarkButton(
-            time = state.timeEndText,
-            labelRes = Res.string.player_time_end,
-            setRes = Res.string.player_params_set_end,
-            onTap = actions::onTimeEndClicked,
-            onLongClick = actions::onTimeEndLongClicked,
-        )
-    }
-}
-
-@Composable
-private fun SkipMarkButton(
-    time: String,
-    labelRes: StringResource,
-    setRes: StringResource,
-    onTap: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    Text(
-        text = if (time.isEmpty()) stringResource(setRes) else "${stringResource(labelRes)} $time",
-        color = Color.White,
-        fontSize = playerTextSize(PlayerDims.TS_20),
-        maxLines = 1,
-        modifier = Modifier
-            .playerPressEffect(onTap = onTap, onLongClick = onLongClick)
-            .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = OVERLAY_PILL_ALPHA))
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-    )
-}
-
 @Composable
 private fun PlayerActionRow(
     state: PlayerUiState,
@@ -303,7 +252,7 @@ private fun PlayerActionRow(
     }
 }
 
-private const val TRANSPORT_COUNT = 5
+private const val TRANSPORT_COUNT = 7
 
 const val TRANSPORT_PLAY_PAUSE_TAG = "playerTransportPlayPause"
 
@@ -360,7 +309,48 @@ private fun PlayerTransportRow(
                 iconSize = sideIcon,
                 onClick = actions::onNextClicked,
             )
+            SkipMarkButton(
+                label = stringResource(Res.string.player_time_start),
+                time = state.timeStartText,
+                box = box,
+                onTap = actions::onTimeStartClicked,
+                onLongClick = actions::onTimeStartLongClicked,
+            )
+            SkipMarkButton(
+                label = stringResource(Res.string.player_time_end),
+                time = state.timeEndText,
+                box = box,
+                onTap = actions::onTimeEndClicked,
+                onLongClick = actions::onTimeEndLongClicked,
+            )
         }
+    }
+}
+
+/** 下一集旁的片头/片尾按钮:播到分界点时点一下记下时间,之后每集自动跳过;长按清除。 */
+@Composable
+private fun SkipMarkButton(
+    label: String,
+    time: String,
+    box: Dp,
+    onTap: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .size(box)
+            .playerPressEffect(onTap = onTap, onLongClick = onLongClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = if (time.isEmpty()) label else "$label\n$time",
+            color = Color.White,
+            fontSize = playerTextSize(if (time.isEmpty()) PlayerDims.TS_20 else PlayerDims.TS_18),
+            lineHeight = playerTextSize(PlayerDims.TS_20),
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            softWrap = false,
+        )
     }
 }
 
