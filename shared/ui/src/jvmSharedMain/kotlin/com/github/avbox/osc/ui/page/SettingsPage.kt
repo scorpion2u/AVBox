@@ -65,7 +65,6 @@ data class SettingsPageUi(
     val versionName: String = "",
     val appIcon: Painter? = null,
     val avatar: ImageBitmap? = null,
-    val avatar: ImageBitmap? = null,
     val cacheSizeText: String = "",
     val defaultLoadLive: Boolean = false,
     val historyLimitLabel: String = "",
@@ -92,8 +91,6 @@ data class SettingsPageActions(
     val resetAvatar: (() -> Unit)? = null,
     val webDavUpload: ((url: String, user: String, password: String) -> Unit)? = null,
     val webDavRestore: ((url: String, user: String, password: String) -> Unit)? = null,
-    val pickAvatar: (() -> Unit)? = null,
-    val resetAvatar: (() -> Unit)? = null,
     val setDefaultLoadLive: (Boolean) -> Unit,
     val setHistoryLimit: (Int) -> Unit,
     val setDohIndex: (Int) -> Unit,
@@ -111,7 +108,6 @@ fun SettingsPage(
     val navBottom = contentPadding.calculateBottomPadding()
     val openLogs = actions.openLogs
     var aboutSheet by remember { mutableStateOf(false) }
-    var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val cacheClearedText = stringResource(Res.string.toast_cache_cleared)
 
