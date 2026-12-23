@@ -149,7 +149,9 @@ private fun PlaybackParams(
 private fun SleepTimerGroup() {
     val timer by SleepTimer.state.collectAsState()
     val labels = SleepTimer.OPTIONS.map { minutes ->
-        if (minutes == 0) {
+        if (minutes == SleepTimer.END_OF_EPISODE) {
+            stringResource(Res.string.player_sleep_episode_end)
+        } else if (minutes == 0) {
             stringResource(Res.string.common_off)
         } else {
             stringResource(Res.string.player_sleep_minutes, minutes)

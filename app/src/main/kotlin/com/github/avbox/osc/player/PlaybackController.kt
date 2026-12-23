@@ -12,6 +12,7 @@ import com.github.avbox.osc.player.core.VideoCodecInfo
 import com.github.avbox.osc.server.ControlManager
 import com.github.avbox.osc.sourcedata.SourceHelper
 import com.github.avbox.osc.sourcedata.SourceQueries
+import com.github.avbox.osc.util.SleepTimer
 import com.github.avbox.osc.util.AppLog
 import com.github.avbox.osc.util.LanguageManager
 import com.github.avbox.osc.player.state.NearEndRules
@@ -638,6 +639,12 @@ class PlaybackController {
     fun onPlaybackCompleted() {
         if (!st.skipEndPending) return
         st = st.consumeSkipEnd()
+        if (SleepTimer.state.value.minutes == SleepTimer.END_OF_EPISODE) {
+            SleepTimer.clear()
+            PlaybackService.peek()?.pauseFromMediaSession()
+            view?.toast(str(R.string.player_sleep_episode_done))
+            return
+        }
         val preProgressKey = progressKey()
         val preOwner = progressOwner()
         clearTriedLines()

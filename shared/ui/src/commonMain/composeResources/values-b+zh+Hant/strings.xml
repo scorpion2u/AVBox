@@ -678,4 +678,18 @@
     <string name="theme_neumorphic">擬物風格</string>
     <string name="theme_seed_none">無色</string>
     <string name="settings_nav_following_hidden">導覽列隱藏追劇</string>
+    <string name="player_sleep_episode_end">播完本集</string>
+    <string name="player_sleep_episode_done">本集播完，已暫停</string>
+    <string name="player_speed_lock_hint">上滑鎖定</string>
+    <string name="player_speed_locked">已鎖定，長按恢復</string>
+    <string name="settings_webdav">WebDAV 雲端備份</string>
+    <string name="settings_webdav_subtitle">堅果雲等網盤：上傳或恢復備份</string>
+    <string name="webdav_url">伺服器位址（https）</string>
+    <string name="webdav_user">帳號</string>
+    <string name="webdav_password">應用密碼</string>
+    <string name="webdav_upload">上傳</string>
+    <string name="webdav_restore">恢復</string>
+    <string name="toast_webdav_uploaded">備份已上傳到雲端</string>
+    <string name="toast_webdav_failed">WebDAV 操作失敗</string>
+    <string name="toast_webdav_working">正在連接雲端…</string>
 </resources>

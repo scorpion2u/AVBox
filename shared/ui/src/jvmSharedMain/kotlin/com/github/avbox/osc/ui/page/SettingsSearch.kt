@@ -148,6 +148,7 @@ private fun searchEntries(
         add(SearchEntry("DOH", mine, onShowAll))
         if (actions.exportBackup != null && actions.importBackup != null) {
             addAll(group(mine, onShowAll, Res.string.settings_backup_export, Res.string.settings_backup_import))
+            if (actions.webDavUpload != null) addAll(group(mine, onShowAll, Res.string.settings_webdav))
         }
         addAll(group(mine, onShowAll, Res.string.settings_about))
         addAll(group(mine, actions.openGithub, Res.string.settings_github))

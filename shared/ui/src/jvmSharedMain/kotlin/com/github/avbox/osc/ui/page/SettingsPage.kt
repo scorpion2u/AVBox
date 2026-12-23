@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.avbox.osc.ui.components.AVBoxAlertDialog
@@ -64,6 +65,7 @@ data class SettingsPageUi(
     val versionName: String = "",
     val appIcon: Painter? = null,
     val avatar: ImageBitmap? = null,
+    val avatar: ImageBitmap? = null,
     val cacheSizeText: String = "",
     val defaultLoadLive: Boolean = false,
     val historyLimitLabel: String = "",
@@ -71,6 +73,9 @@ data class SettingsPageUi(
     val historyNumIndex: Int = 0,
     val dohOptions: List<String> = emptyList(),
     val dohIndex: Int = 0,
+    val webDavUrl: String = "",
+    val webDavUser: String = "",
+    val webDavPassword: String = "",
 )
 
 @Immutable
@@ -83,6 +88,10 @@ data class SettingsPageActions(
     val openGithub: () -> Unit,
     val exportBackup: (() -> Unit)? = null,
     val importBackup: (() -> Unit)? = null,
+    val pickAvatar: (() -> Unit)? = null,
+    val resetAvatar: (() -> Unit)? = null,
+    val webDavUpload: ((url: String, user: String, password: String) -> Unit)? = null,
+    val webDavRestore: ((url: String, user: String, password: String) -> Unit)? = null,
     val pickAvatar: (() -> Unit)? = null,
     val resetAvatar: (() -> Unit)? = null,
     val setDefaultLoadLive: (Boolean) -> Unit,
@@ -102,6 +111,7 @@ fun SettingsPage(
     val navBottom = contentPadding.calculateBottomPadding()
     val openLogs = actions.openLogs
     var aboutSheet by remember { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val cacheClearedText = stringResource(Res.string.toast_cache_cleared)
 
@@ -262,7 +272,7 @@ fun SettingsPage(
             val exportBackup = actions.exportBackup
             val importBackup = actions.importBackup
             if (exportBackup != null && importBackup != null) {
-                BackupGroup(exportBackup, importBackup)
+                BackupGroup(ui, actions, exportBackup, importBackup)
             }
 
             SettingsGroup(title = null) {
@@ -293,8 +303,16 @@ fun SettingsPage(
 }
 
 @Composable
-private fun BackupGroup(exportBackup: () -> Unit, importBackup: () -> Unit) {
+private fun BackupGroup(
+    ui: SettingsPageUi,
+    actions: SettingsPageActions,
+    exportBackup: () -> Unit,
+    importBackup: () -> Unit,
+) {
     var showImportDialog by rememberSaveable { mutableStateOf(false) }
+    var showWebDavDialog by rememberSaveable { mutableStateOf(false) }
+    val upload = actions.webDavUpload
+    val restore = actions.webDavRestore
     SettingsGroup(title = null) {
         SettingsCard(SettingsCardPosition.FIRST) {
             SettingsRow(
@@ -304,7 +322,7 @@ private fun BackupGroup(exportBackup: () -> Unit, importBackup: () -> Unit) {
                 onClick = exportBackup,
             )
         }
-        SettingsCard(SettingsCardPosition.LAST) {
+        SettingsCard(if (upload == null) SettingsCardPosition.LAST else SettingsCardPosition.MIDDLE) {
             SettingsRow(
                 title = stringResource(Res.string.settings_backup_import),
                 subtitle = stringResource(Res.string.settings_backup_import_subtitle),
@@ -332,7 +350,90 @@ private fun BackupGroup(exportBackup: () -> Unit, importBackup: () -> Unit) {
                 )
             }
         }
+        if (upload != null && restore != null) {
+            SettingsCard(SettingsCardPosition.LAST) {
+                SettingsRow(
+                    title = stringResource(Res.string.settings_webdav),
+                    subtitle = stringResource(Res.string.settings_webdav_subtitle),
+                    iconRes = Res.drawable.ic_settings_history,
+                    onClick = { showWebDavDialog = true },
+                )
+                if (showWebDavDialog) {
+                    WebDavDialog(ui, upload, restore) { showWebDavDialog = false }
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun WebDavDialog(
+    ui: SettingsPageUi,
+    upload: (String, String, String) -> Unit,
+    restore: (String, String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var url by rememberSaveable { mutableStateOf(ui.webDavUrl) }
+    var user by rememberSaveable { mutableStateOf(ui.webDavUser) }
+    var password by remember { mutableStateOf(ui.webDavPassword) }
+    var confirmRestore by rememberSaveable { mutableStateOf(false) }
+    val filled = url.isNotBlank() && user.isNotBlank() && password.isNotBlank()
+    AVBoxAlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.settings_webdav)) },
+        text = {
+            if (confirmRestore) {
+                Text(stringResource(Res.string.settings_backup_import_confirm))
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = url,
+                        onValueChange = { url = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(Res.string.webdav_url)) },
+                        placeholder = { Text("https://dav.jianguoyun.com/dav/") },
+                    )
+                    OutlinedTextField(
+                        value = user,
+                        onValueChange = { user = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(Res.string.webdav_user)) },
+                    )
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(Res.string.webdav_password)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                    )
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
+        },
+        confirmButton = {
+            if (confirmRestore) {
+                TextButton(onClick = {
+                    onDismiss()
+                    restore(url.trim(), user.trim(), password)
+                }) { Text(stringResource(Res.string.common_confirm)) }
+            } else {
+                Row {
+                    TextButton(enabled = filled, onClick = { confirmRestore = true }) {
+                        Text(stringResource(Res.string.webdav_restore))
+                    }
+                    TextButton(enabled = filled, onClick = {
+                        onDismiss()
+                        upload(url.trim(), user.trim(), password)
+                    }) { Text(stringResource(Res.string.webdav_upload)) }
+                }
+            }
+        },
+    )
 }
 
 @Composable

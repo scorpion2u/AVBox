@@ -12,6 +12,8 @@ interface VideoGestureActions {
 
     fun onLongPressEnd()
 
+    fun onLongPressLock(): Boolean = false
+
     fun onSeekPreview(totalDeltaX: Float)
 
     fun onSeekCommit()
@@ -63,6 +65,7 @@ class VideoGestureHandler(
     private var lastX = 0f
     private var moved = false
     private var longPressed = false
+    private var speedLocked = false
 
     var lastTapTime: Long = -1L
         private set
@@ -84,6 +87,7 @@ class VideoGestureHandler(
         this.mode = Mode.UNDECIDED
         this.moved = false
         this.longPressed = false
+        this.speedLocked = false
 
         if (session.locked) return GestureVerdict.CLAIMED
         if (session.edge) return GestureVerdict.IGNORE
@@ -94,7 +98,10 @@ class VideoGestureHandler(
         val s = session ?: return false
         if (longPressed) {
             lastX = x
-            return false
+            if (!speedLocked && downY - y > s.height * commitFraction) {
+                speedLocked = actions.onLongPressLock()
+            }
+            return speedLocked
         }
         lastX = x
         val dx = x - downX
@@ -169,7 +176,7 @@ class VideoGestureHandler(
         if (longPressed) {
             longPressed = false
             tapPending = false
-            actions.onLongPressEnd()
+            if (!speedLocked) actions.onLongPressEnd()
             return EndResult.NONE
         }
 

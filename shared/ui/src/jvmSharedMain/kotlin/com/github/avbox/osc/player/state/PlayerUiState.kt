@@ -59,6 +59,8 @@ class PlayerUiState {
         private set
     var speedBoostValue: Float by mutableStateOf(3.0f)
         private set
+    var speedLocked: Boolean by mutableStateOf(false)
+        private set
 
     var title: String by mutableStateOf("")
         private set
@@ -527,6 +529,10 @@ class PlayerUiState {
 
     fun updateVideoRect(value: VideoRect) {
         videoRect = value
+    }
+
+    fun updateSpeedLocked(value: Boolean) {
+        speedLocked = value
     }
 
     fun updateSpeedBoostValue(value: Float) {

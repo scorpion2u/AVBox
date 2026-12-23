@@ -19,6 +19,8 @@ internal class VideoGestureActionsImpl(private val host: VideoPlayerController) 
 
     private enum class HintKind { NONE, SEEK, SLIDE }
 
+    private var unlockedByThisPress = false
+
     private fun showSeekHintOnly() {
         if (host.state.slideHintVisible) host.actions.hideSlideHint()
         shownHint = HintKind.SEEK
@@ -113,6 +115,13 @@ internal class VideoGestureActionsImpl(private val host: VideoPlayerController) 
 
     override fun onLongPressStart() {
         if (host.isLocked) return
+        unlockedByThisPress = host.state.speedLocked && host.currentSpeed() == host.state.speedBoostValue
+        host.state.updateSpeedLocked(false)
+        if (unlockedByThisPress) {
+            host.setSpeedFromGesture(host.state.speedOld)
+            host.state.updateSpeedBoostVisible(false)
+            return
+        }
         host.state.updateSpeedOld(host.currentSpeed())
         val boost = UiSettingsStore.current.longPressSpeed.toFloat()
         host.setSpeedFromGesture(boost)
@@ -120,7 +129,14 @@ internal class VideoGestureActionsImpl(private val host: VideoPlayerController) 
         host.state.updateSpeedBoostVisible(true)
     }
 
+    override fun onLongPressLock(): Boolean {
+        if (host.isLocked || unlockedByThisPress) return false
+        host.state.updateSpeedLocked(true)
+        return true
+    }
+
     override fun onLongPressEnd() {
+        if (unlockedByThisPress) return
         host.setSpeedFromGesture(host.state.speedOld)
         host.state.updateSpeedBoostVisible(false)
     }

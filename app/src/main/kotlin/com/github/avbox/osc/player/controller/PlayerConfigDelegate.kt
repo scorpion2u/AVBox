@@ -196,7 +196,14 @@ internal class PlayerConfigDelegate(private val host: VideoPlayerController) {
         host.actions.keepControlsAlive()
         host.listener?.updatePlayerCfg { it.put("sp", value.toDouble()) }
         host.state.updateSpeedOld(value)
+        clearSpeedLock()
         host.videoView?.setSpeed(value)
+    }
+
+    private fun clearSpeedLock() {
+        if (!host.state.speedLocked) return
+        host.state.updateSpeedLocked(false)
+        host.state.updateSpeedBoostVisible(false)
     }
 
     fun applyScale(index: Int) {
@@ -234,6 +241,7 @@ internal class PlayerConfigDelegate(private val host: VideoPlayerController) {
     fun applySpeedWhenReady() {
         if (host.isInPlaybackState()) {
             speedRetryCount = 0
+            clearSpeedLock()
             try {
                 host.playerConfig?.let { host.videoView?.setSpeed(it.getDouble("sp").toFloat()) }
             } catch (e: JSONException) {

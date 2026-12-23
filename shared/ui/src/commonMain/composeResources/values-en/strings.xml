@@ -678,4 +678,18 @@
     <string name="theme_neumorphic">Neumorphic style</string>
     <string name="theme_seed_none">Colorless</string>
     <string name="settings_nav_following_hidden">Hide Following in Navigation Bar</string>
+    <string name="player_sleep_episode_end">End of episode</string>
+    <string name="player_sleep_episode_done">Episode finished, paused</string>
+    <string name="player_speed_lock_hint">swipe up to lock</string>
+    <string name="player_speed_locked">locked, long-press to restore</string>
+    <string name="settings_webdav">WebDAV Backup</string>
+    <string name="settings_webdav_subtitle">Upload or restore a backup on your cloud drive</string>
+    <string name="webdav_url">Server address (https)</string>
+    <string name="webdav_user">Account</string>
+    <string name="webdav_password">App password</string>
+    <string name="webdav_upload">Upload</string>
+    <string name="webdav_restore">Restore</string>
+    <string name="toast_webdav_uploaded">Backup uploaded</string>
+    <string name="toast_webdav_failed">WebDAV failed</string>
+    <string name="toast_webdav_working">Connecting…</string>
 </resources>

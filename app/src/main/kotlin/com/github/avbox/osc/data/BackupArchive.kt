@@ -26,6 +26,7 @@ object BackupArchive {
 
     private fun deviceOnly(key: String): Boolean =
         key.startsWith("boot_") ||
+            key.startsWith("webdav_") ||
             key == KVKeys.THUNDER_IMEI ||
             key == KVKeys.THUNDER_MAC ||
             key == KVKeys.LOCAL_SOURCE_TREES
