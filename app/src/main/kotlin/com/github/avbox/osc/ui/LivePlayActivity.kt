@@ -6,6 +6,8 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import android.view.KeyEvent
+import com.github.avbox.osc.BuildConfig
 import com.github.avbox.osc.ui.platform.PlatformToast
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
@@ -195,6 +197,30 @@ class LivePlayActivity : BaseActivity() {
         }
         channelSourceLoader.initLiveChannelList()
         initLiveSettingGroupList()
+        if (BuildConfig.IS_TV) applyFullscreen(true)
+    }
+
+    // 电视全屏直播:上下换台,右键换线路,OK 键回频道列表,菜单键开设置,左键开信息条。
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val state = vm.state.value
+        if (!BuildConfig.IS_TV || !fullScreen || state.epg.sheetVisible || state.settings.sheetVisible) {
+            return super.dispatchKeyEvent(event)
+        }
+        val action: () -> Unit = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> ::playPrevious
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> ::playNext
+            KeyEvent.KEYCODE_DPAD_RIGHT -> ::playNextSource
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                { applyFullscreen(false) }
+            }
+            KeyEvent.KEYCODE_MENU -> ::openSettingsSheet
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                { if (vm.toggleOverlay()) overlay.scheduleOverlayHide() }
+            }
+            else -> return super.dispatchKeyEvent(event)
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) action()
+        return true
     }
 
     override fun onResume() {

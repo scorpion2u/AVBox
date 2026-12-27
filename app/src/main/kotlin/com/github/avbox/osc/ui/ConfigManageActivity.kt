@@ -9,6 +9,8 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.ViewModelProvider
+import com.github.avbox.osc.BuildConfig
+import com.github.avbox.osc.ui.tv.TvMainActivity
 import com.github.avbox.osc.ui.platform.PlatformToast
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.base.BaseActivity
@@ -145,7 +147,7 @@ class ConfigManageActivity : BaseActivity() {
     private fun leavePage() {
         if (inForeignTask()) {
             startActivity(
-                Intent(this, MainActivity::class.java).addFlags(
+                Intent(this, if (BuildConfig.IS_TV) TvMainActivity::class.java else MainActivity::class.java).addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP,

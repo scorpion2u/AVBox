@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="app_name">Vplay</string>
+    <string name="thunder_error_unsupported">這台裝置是 32 位元，不支援磁力和迅雷連結</string>
 </resources>

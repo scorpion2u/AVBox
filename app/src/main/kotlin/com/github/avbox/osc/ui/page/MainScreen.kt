@@ -109,7 +109,7 @@ fun MainScreen() {
 }
 
 @Composable
-private fun BootErrorDialog(msg: String) {
+internal fun BootErrorDialog(msg: String) {
     AVBoxAlertDialog(
         onDismissRequest = {},
         dismissible = false,

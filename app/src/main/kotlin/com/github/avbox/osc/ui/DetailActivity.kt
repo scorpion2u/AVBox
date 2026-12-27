@@ -11,6 +11,9 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Looper
+import android.view.KeyEvent
+import com.github.avbox.osc.BuildConfig
+import com.github.avbox.osc.ui.tv.handleTvKey
 import android.webkit.WebView
 import androidx.activity.compose.setContent
 import com.github.avbox.osc.ui.platform.PlatformToast
@@ -148,6 +151,24 @@ class DetailActivity : BaseActivity(), PageHost {
                 }
             }
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (BuildConfig.IS_TV && handleTvKey(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun handleTvKey(event: KeyEvent): Boolean {
+        val container = playContainer
+        if (vm.fullScreen.value) return container?.handleTvKey(event) ?: false
+        // 详情页里没有触屏可点:菜单键 / 播放键进全屏。
+        val enter = event.keyCode == KeyEvent.KEYCODE_MENU || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        if (!enter) return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            ensurePlaying()
+            vm.onFullScreenToggleRequested(true, playbackFacts())
+        }
+        return true
     }
 
     override fun onNewIntent(intent: Intent) {

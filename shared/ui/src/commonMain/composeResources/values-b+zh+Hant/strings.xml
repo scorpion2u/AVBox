@@ -701,4 +701,5 @@
     <string name="music_permission_grant">允許讀取</string>
     <string name="music_empty_local">手機裡沒有找到歌曲</string>
     <string name="music_empty_list">還沒有內容，在音樂播放頁聽歌或點收藏後會出現在這裡</string>
+    <string name="tv_recommend">推薦</string>
 </resources>

@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v5
 
@@ -42,14 +42,22 @@ jobs:
           ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS: vplay
           ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: bash ./gradlew :app:assembleRelease --stacktrace
+        run: |
+          set -e
+          mkdir -p dist
+          out=app/build/outputs/apk/release/AVBox_release.apk
+          bash ./gradlew :app:assembleRelease --stacktrace
+          cp "$out" dist/Vplay.apk
+          bash ./gradlew :app:assembleRelease -PtvAbi=arm64-v8a --stacktrace
+          cp "$out" dist/VplayTV-arm64-v8a.apk
+          bash ./gradlew :app:assembleRelease -PtvAbi=armeabi-v7a --stacktrace
+          cp "$out" dist/VplayTV-armeabi-v7a.apk
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/AVBox_release.apk Vplay.apk
-          gh release create "build-$GITHUB_RUN_NUMBER" Vplay.apk \
+          gh release create "build-$GITHUB_RUN_NUMBER" dist/*.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Vplay build $GITHUB_RUN_NUMBER" \
             --notes "Source: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_SHA"

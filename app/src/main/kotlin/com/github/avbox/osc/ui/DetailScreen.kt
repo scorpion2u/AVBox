@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.request.ImageRequest
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import com.github.avbox.osc.BuildConfig
 import com.github.avbox.osc.ui.platform.PlatformToast
 import com.github.avbox.osc.ui.platform.noTransition
 import com.github.avbox.osc.ui.platform.screenOrientationLandscape
@@ -305,6 +306,7 @@ fun DetailScreen(activity: DetailActivity, vm: DetailViewModel) {
         if (playSignal > 0) {
             if (!awaitInlineLanding()) return@LaunchedEffect
             activity.playCurrent()
+            if (BuildConfig.IS_TV) vm.onFullScreenToggleRequested(true, activity.playbackFacts())
         }
     }
 

@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// TV 版:-PtvAbi=arm64-v8a 或 armeabi-v7a;不传则打手机版。
+val tvAbi = providers.gradleProperty("tvAbi").orNull
+
 android {
     namespace = "com.github.avbox.osc"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -13,14 +16,15 @@ android {
     ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
-        applicationId = "com.github.vplay"
+        applicationId = if (tvAbi == null) "com.github.vplay" else "com.github.vplay.tv"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 44
         versionName = providers.gradleProperty("avboxVersion").getOrElse("1.3.2")
         multiDexEnabled = true
+        buildConfigField("boolean", "IS_TV", (tvAbi != null).toString())
         ndk {
-            abiFilters += setOf("arm64-v8a")
+            abiFilters += setOf(tvAbi ?: "arm64-v8a")
         }
     }
 
@@ -40,6 +44,11 @@ android {
     sourceSets {
         getByName("main") {
             java.directories += "src/python/kotlin"
+        }
+        if (tvAbi != null) {
+            listOf("debug", "release").forEach {
+                maybeCreate(it).manifest.srcFile("src/tv/AndroidManifest.xml")
+            }
         }
     }
 
@@ -130,7 +139,12 @@ dependencies {
         exclude(group = "xmlpull", module = "xmlpull")
         exclude(group = "xpp3", module = "xpp3_min")
     }
-    implementation(libs.mmkv)
+    // MMKV 2.x 只支持 64 位,32 位电视要用 1.3.x LTS。
+    if (tvAbi == "armeabi-v7a") {
+        implementation("com.tencent:mmkv:1.3.16")
+    } else {
+        implementation(libs.mmkv)
+    }
 
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.dash)

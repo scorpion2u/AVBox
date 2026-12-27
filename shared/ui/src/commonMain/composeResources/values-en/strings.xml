@@ -701,4 +701,5 @@
     <string name="music_permission_grant">Allow</string>
     <string name="music_empty_local">No songs found on this phone</string>
     <string name="music_empty_list">Nothing yet. Songs you play or favorite in the music player appear here</string>
+    <string name="tv_recommend">Recommended</string>
 </resources>

@@ -59,6 +59,9 @@ object Thunder {
     private var threadPool: ExecutorService? = null
     private var playPool: ExecutorService? = null
 
+    // 迅雷原生库只有 arm64 版,32 位进程里调用会崩。
+    private fun available(): Boolean = android.os.Process.is64Bit()
+
     private fun init(context: Context) {
         var imei = KV.get(KVKeys.THUNDER_IMEI, "")
         var mac = KV.get(KVKeys.THUNDER_MAC, "")
@@ -148,6 +151,10 @@ object Thunder {
     private var ed2kList: ArrayList<String>? = null
     @JvmStatic
     fun parse(context: Context, urlBean: Movie.Video.UrlBean?, callback: ThunderCallback) {
+        if (!available()) {
+            callback.status(-1, str(R.string.thunder_error_unsupported))
+            return
+        }
         init(context)
         stopCurrentTask()
         val gen = parseGeneration.incrementAndGet()
@@ -312,6 +319,10 @@ object Thunder {
 
     @JvmStatic
     fun play(url: String, callback: ThunderCallback): Boolean {
+        if (!available() && (isMagnet(url) || url.startsWith("tvbox-torrent:") || url.startsWith("tvbox-oth:"))) {
+            callback.status(-1, str(R.string.thunder_error_unsupported))
+            return true
+        }
         if (isMagnet(url)) {
             if (cacheRoot.isEmpty()) {
                 init(requireNotNull(AppContextHolder.context()) { "app context not initialized" })

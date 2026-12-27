@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 
+import com.github.avbox.osc.BuildConfig
 import com.github.avbox.osc.R
 import com.github.avbox.osc.ui.WindowSize
 import com.github.avbox.osc.data.settings.UiSettingsStore
@@ -200,6 +201,7 @@ abstract class BaseActivity : AppCompatActivity(), CustomAdapt {
     }
 
     open fun orientationPolicyValue(): Int {
+        if (BuildConfig.IS_TV) return ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         try {
             val configuration = super.getResources().configuration
             return if (WindowSize.shouldLockPortrait(configuration.smallestScreenWidthDp))
